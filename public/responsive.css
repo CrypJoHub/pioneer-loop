@@ -1,0 +1,187 @@
+/* Pioneer Loop — all-display responsive layer (loaded last).
+   Mobile / foldable / tablet / laptop / desktop / ultrawide / landscape /
+   touch / safe-area / print / forced-colors. Layout only; motion untouched. */
+:root{--wrap:1320px;--pad:clamp(16px,4vw,52px);color-scheme:light}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{font-size:clamp(15px,.35vw + 14px,17px)}
+img,svg,canvas,video{max-width:100%}
+h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty;overflow-wrap:break-word}
+.hero,main,footer{max-width:var(--wrap)}
+.hero,main,footer{padding-left:var(--pad);padding-right:var(--pad)}
+header{width:min(calc(var(--wrap) - 80px),calc(100% - 28px));
+  top:max(16px,env(safe-area-inset-top));
+  left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));
+  margin-inline:auto;transform:none}
+#finale{max-width:min(var(--wrap),calc(100% - 2*var(--pad)))}
+.grid{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}
+.hero h1{font-size:clamp(54px,11.5vw,168px)}
+button,.opt,.stage,.navlinks a{-webkit-tap-highlight-color:transparent}
+button{min-height:44px}
+input{font-size:16px;min-height:48px;max-width:100%} /* 16px stops iOS focus zoom */
+#toasts{bottom:max(22px,env(safe-area-inset-bottom));right:max(22px,env(safe-area-inset-right))}
+#soundBtn{bottom:max(20px,env(safe-area-inset-bottom));right:max(20px,env(safe-area-inset-right))}
+footer{padding-bottom:max(48px,env(safe-area-inset-bottom))}
+
+/* ---------- ultrawide / large desktop ---------- */
+@media(min-width:1920px){
+  :root{--wrap:1560px}
+  .hero h1{font-size:clamp(168px,9vw,196px)}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+  section h2{font-size:clamp(58px,3.4vw,68px)}
+  .phone{width:330px}
+}
+@media(min-width:2560px){
+  :root{--wrap:1780px}
+  body{font-size:18px}
+  .hero{min-height:min(100svh,1240px)}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
+}
+
+/* ---------- laptop / small desktop ---------- */
+@media(max-width:1280px){
+  .fc1{left:-64px}.fc2{right:-56px}.fc3{left:-44px}
+  #who{display:none}
+}
+@media(max-width:1100px){
+  .hero-grid{grid-template-columns:1.15fr .85fr;gap:28px}
+  .float-card{display:none}
+}
+
+/* ---------- tablet ---------- */
+@media(max-width:1020px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero{min-height:auto;padding-top:158px}
+  .phone-wrap{margin-top:8px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:700px) and (max-width:1020px){
+  .journey{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .stage{padding:20px}.stage h2{font-size:19px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+/* tablet landscape: restore two-column hero */
+@media(min-width:900px) and (max-width:1100px) and (orientation:landscape){
+  .hero-grid{grid-template-columns:1.2fr .8fr}
+  .hero{min-height:100svh}
+  .phone{width:min(270px,34vw)}
+}
+
+/* ---------- nav becomes a compact second row (was: hidden) ---------- */
+@media(max-width:860px){
+  header{flex-wrap:wrap;row-gap:8px;padding:10px 14px;border-radius:22px}
+  header.scrolled{border-radius:22px;padding:8px 14px}
+  .navlinks{display:flex;order:3;width:100%;justify-content:space-between}
+  .navlinks a{flex:1;text-align:center;padding:9px 4px;font-size:13px;min-height:40px;
+    display:flex;align-items:center;justify-content:center;white-space:nowrap}
+  #authBtn{padding:9px 16px;font-size:14px}
+  .hero{padding-top:196px}
+  section{scroll-margin-top:168px}
+  .journey{grid-template-columns:1fr}
+  .scroll-hint{display:none}
+}
+
+/* ---------- phones ---------- */
+@media(max-width:640px){
+  :root{--pad:16px}
+  .hero{padding-top:196px;padding-bottom:48px}
+  .hero h1{font-size:clamp(52px,17.5vw,76px)}
+  .outline{-webkit-text-stroke-width:2px}
+  .hero p.lede{font-size:16px}
+  .hero-cta button{flex:1 1 100%;padding:16px 22px}
+  .hero-cta .muted{flex:1 1 100%;text-align:center}
+  .typing{font-size:12.5px;padding:10px 16px;border-radius:20px;max-width:100%;flex-wrap:wrap}
+  .kicker{font-size:11.5px;padding:7px 13px;max-width:100%}
+  .phone{width:min(290px,78vw);border-radius:40px}
+  .stats{gap:12px;margin-top:48px}
+  .stat{padding:18px;border-radius:20px}
+  section{margin-top:56px;border-radius:28px;padding:28px 18px}
+  .ghost-num{font-size:170px}
+  .card,.panel,.max-panel{padding:20px;border-radius:20px}
+  .row>span{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:100%}
+  .row input{flex:1 1 120px}
+  .opt{padding:15px 16px;min-height:52px}
+  .opt:hover,.opt.sel{transform:none}
+  #gaugeWrap{grid-template-columns:1fr;justify-items:center}
+  #vaultBox{height:250px}.coin-body{width:44px;height:44px;font-size:20px}
+  #p5flow{height:140px}
+  .marquee span{font-size:17px;padding:0 18px}
+  #finale{border-radius:30px;margin-top:56px}
+  #toasts{left:16px;right:16px;max-width:none}
+  .log{height:180px}
+}
+/* small phones */
+@media(max-width:400px){
+  .logo{font-size:16px;gap:7px}.logo .coin.triarc{width:34px;height:34px}
+  #authBtn{padding:8px 12px;font-size:12.5px}
+  .navlinks a{font-size:11.5px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat b{font-size:23px}
+  section h2{font-size:30px}
+}
+/* foldables / very narrow */
+@media(max-width:320px){
+  header{gap:8px}
+  .hero{padding-top:238px}
+  .stats{grid-template-columns:1fr}
+  .hero h1{font-size:50px}
+  .phone{width:82vw}
+}
+
+/* ---------- short / landscape phones ---------- */
+@media(max-height:520px) and (orientation:landscape){
+  .hero{min-height:auto;padding-top:150px}
+  .hero h1{font-size:clamp(44px,9vh,72px)}
+  .phone{width:min(210px,40vw)}
+  .scroll-hint{display:none}
+  #loader .ring{width:84px;height:84px}
+}
+@media(min-width:641px) and (max-height:520px) and (orientation:landscape){
+  .hero-grid{grid-template-columns:1.25fr .75fr}
+  .journey{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* ---------- touch: no sticky hover, bigger targets ---------- */
+@media(hover:none){
+  .card:hover,.stage:hover .n,section:hover .layer-tag,.tag:hover,
+  .kicker:hover,.typing:hover{transform:none}
+  .card:hover::before,.card:hover::after{opacity:0}
+  button:hover:not(:disabled){box-shadow:none}
+  #cursor,#cursorRing{display:none!important}
+}
+@media(pointer:coarse){
+  button{min-height:48px}
+  .navlinks a{min-height:44px}
+  .stage,.opt{min-height:52px}
+}
+
+/* ---------- accessibility displays ---------- */
+@media(prefers-contrast:more){
+  .muted,.stat span,.float-card .fc-t{color:var(--ink2)}
+  .card,.stage,.panel,.max-panel{border:1px solid var(--muted)}
+}
+@media(forced-colors:active){
+  .aurora,#shaderBg,#loop3d,#threeHero,.ghost-num{display:none}
+  .card,.stage,.panel,section,header{border:1px solid CanvasText}
+  button,.layer-tag{forced-color-adjust:none}
+}
+@media(print){
+  header,#loader,#cursor,#cursorRing,#progress,#toasts,#soundBtn,
+  .marquee,.scroll-hint,#shaderBg,#loop3d,#threeHero,.aurora{display:none!important}
+  .hero{min-height:auto;padding-top:24px}
+  .reveal,.reveal-l{opacity:1;transform:none;filter:none}
+  section,.card,.stat{box-shadow:none;break-inside:avoid}
+  body{background:#fff}
+}
+
+/* nav links: full 44px targets everywhere */
+.navlinks a{min-height:44px;display:inline-flex;align-items:center}
+/* landscape phones: single-row compact header */
+@media(max-height:520px) and (orientation:landscape){
+  header{flex-wrap:nowrap;padding:7px 12px;top:max(8px,env(safe-area-inset-top))}
+  .navlinks{order:0;width:auto}
+  .navlinks a{flex:none;padding:7px 10px;font-size:12px;min-height:40px}
+  .logo{font-size:15px}.logo .coin.triarc{width:32px;height:32px}
+  #authBtn{padding:8px 13px;font-size:12.5px;min-height:40px}
+  .hero{padding-top:104px}
+  section{scroll-margin-top:96px}
+}

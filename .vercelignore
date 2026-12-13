@@ -1,0 +1,7 @@
+node_modules/
+.vercel/
+.env*
+!.env.example
+shots/
+index-*-backup.html
+logo-recommendations.html

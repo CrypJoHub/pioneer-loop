@@ -1,0 +1,124 @@
+/* Pioneer Loop SMOOTH build — 60fps pass.
+   Rules: transform/opacity only in motion; no transition:all; no layout-property
+   animation (width/left/padding/border-width); cheap paint (no blend grain,
+   capped backdrop blur, static gradients); press feedback on everything. */
+:root{
+--ease-out:cubic-bezier(.22,1,.36,1);
+--ease-spring:cubic-bezier(.34,1.4,.64,1);
+--ease-press:cubic-bezier(.2,.9,.25,1.2);
+--dur-press:160ms;--dur-hover:260ms;--dur-reveal:820ms}
+
+/* --- kill the expensive painters --- */
+body::after{mix-blend-mode:normal;opacity:.028}
+header{backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);
+transition:border-radius .45s var(--ease-out),background-color .3s ease}
+.kicker,.typing,.float-card,.stage,.max-panel{backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4)}
+section::before{filter:blur(64px);animation:none}
+.aurora{animation-duration:36s;opacity:.65}
+section h2{animation:none;background-position:20% 0}
+#finale{animation:none;background-position:30% 40%}
+.card:hover{border-width:1px;animation:none}
+.float-card{animation:none}              /* Anime.js owns float; CSS floaty + parallax triple-transform removed */
+.mini{animation-duration:6s}
+
+/* --- reveals: transform+opacity, small blur, no filter held after --- */
+.reveal{transform:translateY(44px) scale(.985);filter:blur(8px);
+transition:opacity var(--dur-reveal) var(--ease-out),transform var(--dur-reveal) var(--ease-out),filter .55s var(--ease-out)}
+.reveal-l{transform:translateX(-44px);filter:blur(8px);
+transition:opacity var(--dur-reveal) var(--ease-out),transform var(--dur-reveal) var(--ease-out),filter .55s var(--ease-out)}
+.reveal.in,.reveal-l.in{transform:translate3d(0,0,0);filter:none}
+.card{animation-duration:.7s}
+@keyframes cardIn{from{opacity:0;transform:translateY(40px) scale(.965)}to{opacity:1;transform:translate3d(0,0,0)}}
+.card.settled{animation:none}            /* re-renders never replay entrance */
+#work{animation-duration:.5s}
+
+/* --- bars/progress: scaleX, never width --- */
+#progress{width:100%;transform-origin:0 50%;transform:scaleX(0);will-change:transform}
+#journeyFill{width:92%;transform-origin:0 50%;transform:scaleX(0);transition:none;will-change:transform}
+.bar i{width:100%;transform-origin:0 50%;transform:scaleX(0);transition:transform 1s var(--ease-out)}
+.gauge-bar i{width:100%;transform-origin:0 50%;transform:scaleX(0);transition:transform .9s var(--ease-out)}
+#navPill{left:5px;width:100px;transform-origin:0 50%;will-change:transform;
+transition:transform .5s var(--ease-spring),background-color .35s ease}
+
+/* --- buttons & clickables: instant press squash, spring release --- */
+button{transition:box-shadow var(--dur-hover) ease,background-color .25s ease,opacity .25s ease;
+-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:active:not(:disabled){scale:.955;transition:scale var(--dur-press) var(--ease-press)}
+button:hover:not(:disabled){border-radius:999px}   /* no radius morph paint on hover */
+button::after{transition:transform .65s var(--ease-out)}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;z-index:0;
+background:radial-gradient(circle,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 68%);
+transform:translate(-50%,-50%) scale(0);will-change:transform,opacity}
+.opt{transition:transform var(--dur-hover) var(--ease-out),border-color .25s ease,background-color .25s ease,box-shadow var(--dur-hover) ease;
+-webkit-tap-highlight-color:transparent;touch-action:manipulation;position:relative;overflow:hidden}
+.opt:hover{transform:translateX(6px)}
+.opt.sel{transform:translateX(6px) scale(1.008)}
+.opt:active{scale:.985;transition:scale var(--dur-press) var(--ease-press)}
+.stage{transition:box-shadow .4s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.stage:active{scale:.985;transition:scale var(--dur-press) var(--ease-press)}
+.navlinks a{transition:color .25s ease;-webkit-tap-highlight-color:transparent}
+.navlinks a:active{scale:.94;transition:scale var(--dur-press) var(--ease-press)}
+.logo .coin{animation-duration:18s}
+input{transition:border-color .25s ease,box-shadow .25s ease}
+input:focus{transform:none;box-shadow:0 0 0 4px rgba(124,58,237,.16)}
+
+/* --- tags/pills: transform only, no padding animation --- */
+.stage .n,.layer-tag,.tag,.kicker,.typing{transition:transform .35s var(--ease-spring),background-color .3s ease,color .3s ease}
+.stage:hover .n{padding:5px 14px;transform:scale(1.07) rotate(-1.2deg)}
+section:hover .layer-tag{padding:7px 16px;transform:scale(1.06) rotate(-1deg)}
+.kicker:hover{transform:rotate(-.8deg) scale(1.025);border-radius:999px}
+.typing:hover{transform:translateY(-2px) rotate(-.5deg);border-radius:999px}
+.tag:hover{transform:scale(1.09) rotate(-1.2deg);border-radius:999px}
+
+/* --- cursor: transform-positioned, size via scale --- */
+#cursor,#cursorRing{left:0;top:0;will-change:transform}
+#cursorRing{transition:border-color .25s ease,background-color .25s ease}
+#cursorRing.big{width:38px;height:38px}
+
+/* --- toasts / pop / confetti --- */
+.toast{will-change:transform,opacity}
+@keyframes toastIn{from{opacity:0;transform:translate3d(56px,0,0) scale(.95)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes toastOut{to{opacity:0;transform:translate3d(56px,0,0) scale(.96)}}
+.pop{animation:pop .55s var(--ease-spring)}
+@keyframes pop{0%{transform:scale(1)}38%{transform:scale(1.18) rotate(-1.6deg)}100%{transform:scale(1)}}
+.checkdraw circle{animation-duration:.65s}.checkdraw path{animation-delay:.42s}
+
+/* --- adaptive quality tiers (set by smooth.js FPS watchdog) --- */
+body.lowfx::after{display:none}
+body.lowfx header,body.lowfx .kicker,body.lowfx .typing,body.lowfx .float-card,
+body.lowfx .stage,body.lowfx .max-panel,body.lowfx .ghost,
+body.lowfx button.ghost{backdrop-filter:none;-webkit-backdrop-filter:none}
+body.lowfx .aurora,body.lowfx .mini,body.lowfx .logo .coin{animation:none}
+body.lowfx #shaderBg{opacity:.35}
+body.minfx #shaderBg,body.minfx #loop3d{display:none}
+body.minfx .reveal,body.minfx .reveal-l{filter:none;transition-duration:.45s}
+body.minfx .card{animation:none}
+
+@media(prefers-reduced-motion:reduce){
+.ripple{display:none}
+button:active:not(:disabled),.opt:active,.stage:active,.navlinks a:active{scale:none}}
+
+/* --- Logo 02 Tri-Arc Loop --- */
+.logo .coin.triarc{background:none;box-shadow:none;animation:none;width:42px;height:42px;border-radius:0;overflow:visible}
+.logo .coin.triarc svg{width:100%;height:100%;display:block;overflow:visible}
+.logo .coin.triarc .arcs{transform-origin:75px 75px;animation:triarcSpin 26s linear infinite;will-change:transform}
+.logo:hover .coin.triarc .arcs{animation-duration:5s}
+@keyframes triarcSpin{to{transform:rotate(360deg)}}
+#loader .loader-mark{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);transform:none}
+body.lowfx .logo .coin.triarc .arcs{animation:none}
+@media(prefers-reduced-motion:reduce){.logo .coin.triarc .arcs{animation:none}}
+
+/* --- layer isolation: transforms composite instead of repainting subtrees --- */
+.phone,.float-card,#heroCopy,.marquee .track,.stage,.card{will-change:transform}
+.phone{box-shadow:0 34px 64px -28px rgba(22,16,46,.55),inset 0 0 0 2px rgba(255,255,255,.15)}
+.stage,.card,.stat,.panel,.max-panel{box-shadow:0 2px 8px rgba(22,16,46,.05),0 16px 34px -20px rgba(22,16,46,.2)}
+body.minfx .float-card,body.minfx .mini{animation:none}
+
+/* --- backdrop-blur is the #1 frame killer: keep it only on small pills --- */
+.stage,.max-panel,button.ghost{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,255,255,.94)}
+header{backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4)}
+.kicker,.typing,.float-card{backdrop-filter:blur(8px) saturate(1.35);-webkit-backdrop-filter:blur(8px) saturate(1.35)}
+body::after{display:none}                 /* full-screen grain repaint: gone */
+.aurora{opacity:.5}
+
+.aurora{inset:0;opacity:.42}

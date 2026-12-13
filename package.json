@@ -1,0 +1,1 @@
+{"description":"Earn. Trade. Rise. — Pi Next micro-tasks, escrow marketplace, quest whitelist","engines":{"node":">=18"},"name":"pioneer-loop","private":true,"scripts":{"start":"node server.js"},"version":"0.1.0"}

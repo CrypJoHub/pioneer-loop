@@ -5,7 +5,8 @@
 (function(){
 'use strict';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const me=()=>S.user||'demo_pioneer';
+const auth=()=>window.PioneerLoopAuth||{isSignedIn:()=>false,requireAuth:()=>false,user:()=>null,headers:()=>({'Content-Type':'application/json'})};
+const me=()=>auth().user()||''; /* no demo identity: signed-out = no user */
 S.customTasks=Array.isArray(S.customTasks)?S.customTasks:[];
 S.notifications=Array.isArray(S.notifications)?S.notifications:[];
 /* streak: real calendar days */
@@ -41,20 +42,21 @@ function notify(title,body,icon,color,quiet){
     title,body,icon:icon||'π',color:color||'',at:Date.now(),read:false};
   S.notifications=[n,...S.notifications].slice(0,50);save();renderNotifs();
   bell.classList.remove('ring');void bell.offsetWidth;bell.classList.add('ring');
-  if(!quiet)fetch('/api/loop',{method:'POST',headers:{'Content-Type':'application/json'},
+  if(!quiet&&auth().isSignedIn())fetch('/api/loop',{method:'POST',headers:auth().headers(),
     body:JSON.stringify({action:'notify',user:me(),notification:n})}).catch(()=>{});
   return n;
 }
 bell.onclick=e=>{e.stopPropagation();const open=panel.classList.toggle('open');
   bell.setAttribute('aria-expanded',open);
   if(open&&unread()){setTimeout(()=>{S.notifications.forEach(n=>n.read=true);save();renderNotifs();
-    fetch('/api/loop',{method:'POST',headers:{'Content-Type':'application/json'},
+    if(auth().isSignedIn())fetch('/api/loop',{method:'POST',headers:auth().headers(),
       body:JSON.stringify({action:'readNotifications',user:me()})}).catch(()=>{})},900);}};
 document.addEventListener('click',e=>{if(panel.classList.contains('open')&&!panel.contains(e.target))
   panel.classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.classList.remove('open')});
-if(!S.notifications.length)notify('Welcome to Pioneer Loop',
-  'Layer 1 tasks are live. Earn Pi + XP today, then trade and rise.','π','sun',true);
+function welcome(){if(auth().isSignedIn()&&!S.notifications.length)
+  notify('Welcome to Pioneer Loop',
+  'Layer 1 tasks are live on Pi testnet. Earn XP today, then trade and rise.','π','sun',true);}
 
 /* turn activity-log events into notifications */
 let lastLog='';
@@ -114,6 +116,7 @@ function renderCustomTasks(){
   if(typeof bindMagnetic==='function')bindMagnetic(grid);
 }
 function openTask(id){
+  if(!auth().requireAuth('earning'))return;
   const t=S.customTasks.find(x=>x.id===id);if(!t)return;
   const w=document.getElementById('work');w.style.display='block';
   w.innerHTML=`<h3>${esc(t.title)}</h3><p>${esc(t.body||'Choose the best answer.')}</p>`+
@@ -126,12 +129,14 @@ function openTask(id){
     w.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
     o.classList.add('sel');document.getElementById('submitCustom').disabled=false;});
   document.getElementById('submitCustom').onclick=e=>{
-    if(!S.done.includes(t.id)){S.done.push(t.id);S.bal+=Number(t.pay);S.rep+=Number(t.xp);}
-    log(`task ${t.id} consensus reached → +${Number(t.pay).toFixed(2)} π (app-to-user), +${t.xp} XP`);
+    if(!auth().requireAuth('earning'))return;
+    if(!S.done.includes(t.id)){S.done.push(t.id);S.rep+=Number(t.xp);
+      if(auth().requestPayout)auth().requestPayout(Number(t.pay),'Pioneer Loop task '+t.id,{task:t.id});}
+    log(`task ${t.id} consensus reached → +${t.xp} XP, ${Number(t.pay).toFixed(2)} π payout requested (testnet)`);
     w.innerHTML=`<div class="row" style="justify-content:flex-start;gap:20px">
      <svg class="checkdraw" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M20 33l8 8 16-17"/></svg>
      <div><h3 style="margin:0">Consensus reached &nbsp;<span class="price">+${Number(t.pay).toFixed(2)} π</span></h3>
-     <p class="muted" style="margin:4px 0 0">Community task complete. +${t.xp} Reputation XP added.</p></div></div>`;
+     <p class="muted" style="margin:4px 0 0">Community task complete. Balance updates only on payout settlement. +${t.xp} Reputation XP added.</p></div></div>`;
     if(typeof burstAt==='function')burstAt(e.target);
     render();renderCustomTasks();
     if(typeof renderQuests==='function')renderQuests();
@@ -141,6 +146,7 @@ function openTask(id){
 }
 document.getElementById('createTaskForm').addEventListener('submit',e=>{
   e.preventDefault();
+  if(!auth().requireAuth('posting tasks'))return;
   const opts=document.getElementById('ctOpts').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,4);
   const note=document.getElementById('ctNote');
   if(opts.length<2){note.textContent='add at least 2 options, one per line';return}
@@ -160,7 +166,7 @@ document.getElementById('createTaskForm').addEventListener('submit',e=>{
   e.target.reset();document.getElementById('ctLang').value='English';
   document.getElementById('ctPay').value='0.25';document.getElementById('ctXp').value='25';
   note.textContent='published ✓ synced to the Loop';
-  fetch('/api/loop',{method:'POST',headers:{'Content-Type':'application/json'},
+  fetch('/api/loop',{method:'POST',headers:auth().headers(),
     body:JSON.stringify({action:'createTask',task:t})})
     .then(r=>r.json()).then(d=>{if(d.task&&d.task.id!==t.id){t.id=d.task.id;save();renderCustomTasks()}})
     .catch(()=>{note.textContent='published ✓ saved on this device (offline)'});
@@ -181,18 +187,17 @@ if(window.IntersectionObserver){const io3=new IntersectionObserver(es=>es.forEac
   io3.observe(lb);}
 let serverBoard=null;
 function renderLeaderboard(){
+  const rowsEl=document.getElementById('lbRows');
+  if(!auth().isSignedIn()){
+    rowsEl.innerHTML='<p class="muted small">Sign in with Pi to see the live leaderboard — no demo rankings.</p>';
+    return;
+  }
   const mine={user:me(),rep:S.rep,staked:S.staked,done:S.done.length,tier:tier(),
     weight:S.rep+Math.round(S.staked*50)};
-  let rows=(serverBoard||[
-    {user:'devkola',rep:917,staked:100,done:31,tier:'Whitelist Elite',weight:5917},
-    {user:'ada_designs',rep:482,staked:25,done:24,tier:'Whitelist Elite',weight:1732},
-    {user:'tutor_musa',rep:263,staked:10,done:17,tier:'Trusted',weight:763},
-    {user:'lagos_runner',rep:158,staked:5,done:12,tier:'Trusted',weight:408},
-    {user:'zuri_labels',rep:96,staked:2,done:9,tier:'Verified',weight:196},
-  ]).filter(r=>r.user!==mine.user);
+  let rows=(serverBoard||[]).filter(r=>r.user!==mine.user);
   rows.push(mine);rows.sort((a,b)=>b.weight-a.weight);rows=rows.slice(0,10);
   const max=Math.max(1,rows[0].weight);
-  document.getElementById('lbRows').innerHTML=rows.map((r,i)=>
+  rowsEl.innerHTML=rows.map((r,i)=>
    `<div class="lb-row${r.user===mine.user?' me':''}">
      <span class="lb-rank">${i+1}</span>
      <span class="lb-who"><b>@${esc(r.user)}${r.user===mine.user?' · you':''}</b>
@@ -207,8 +212,9 @@ function signature(){return [me(),S.bal,S.rep,S.staked,S.done.length,S.quests.le
 function syncSoon(){clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,700)}
 async function syncNow(){
   renderLeaderboard();
+  if(!auth().isSignedIn())return;
   try{
-    const r=await fetch('/api/loop',{method:'POST',headers:{'Content-Type':'application/json'},
+    const r=await fetch('/api/loop',{method:'POST',headers:auth().headers(),
       body:JSON.stringify({action:'sync',profile:{user:me(),bal:S.bal,rep:S.rep,
         staked:S.staked,done:S.done.length,tier:tier()}})});
     const d=await r.json();
@@ -219,8 +225,10 @@ async function syncNow(){
     if(note)note.textContent='XP + staked π · saved on this device'}
 }
 async function pull(){
+  if(!auth().isSignedIn())return;
   try{
-    const r=await fetch('/api/loop?user='+encodeURIComponent(me()));
+    const r=await fetch('/api/loop?user='+encodeURIComponent(me()),
+      {headers:auth().headers()});
     const d=await r.json();
     if(Array.isArray(d.tasks))d.tasks.forEach(t=>{
       if(!S.customTasks.some(x=>x.id===t.id))S.customTasks.push(t)});
@@ -236,6 +244,9 @@ async function pull(){
 setInterval(()=>{const sig=signature();
   if(sig!==lastSig){const first=!lastSig;lastSig=sig;save();renderLeaderboard();if(!first)syncSoon()}},900);
 
-renderCustomTasks();renderNotifs();renderLeaderboard();pull().then(syncNow);
+renderCustomTasks();renderNotifs();renderLeaderboard();
+addEventListener('ploop-auth',()=>{welcome();renderCustomTasks();renderNotifs();
+  renderLeaderboard();pull().then(syncNow);});
+if(auth().isSignedIn()){welcome();pull().then(syncNow);}
 window.PioneerLoopData={notify,renderLeaderboard,renderCustomTasks,syncNow};
 })();

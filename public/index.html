@@ -232,16 +232,7 @@ backdrop-filter:blur(14px);animation:toastIn .6s var(--spring) both;border-left:
 @media(max-width:520px){.hero h1{font-size:64px}.outline{-webkit-text-stroke-width:2px}section{border-radius:28px}.typing{font-size:12.5px;padding:10px 16px;border-radius:20px;max-width:100%}.float-card{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}html{scroll-behavior:auto}.reveal,.reveal-l{opacity:1;transform:none;filter:none}.hero h1 .line>span{transform:none;filter:none}#loader{display:none}}
 
-/* auth gate: live Pi testnet only, no demo mode */
-#authGate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(23,19,33,.42);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);transition:opacity .45s,visibility .45s}
-#authGate.gone{opacity:0;visibility:hidden;pointer-events:none}
-.gate-card{width:min(430px,100%);background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.8);border-radius:28px;padding:34px 30px;text-align:center;box-shadow:0 34px 90px rgba(23,19,33,.38)}
-.gate-pi{width:74px;height:74px;margin:0 auto 16px;border-radius:24px;display:grid;place-items:center;font-size:44px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff4d3d,#7c3aed 58%,#00a58f);box-shadow:0 16px 36px rgba(124,58,237,.35)}
-.gate-card h2{margin:0 0 10px;font-size:30px;letter-spacing:-.03em}
-.gate-card p{margin:0 auto 20px;color:#5b5470;line-height:1.55;max-width:340px}
-#gateAuthBtn{width:100%;padding:15px 20px;font-size:16px}
-#gateStatus{margin-top:14px;font-family:var(--mono);font-size:12px;color:#7c3aed;min-height:16px}
-body.auth-locked{overflow:hidden}
+/* browse freely; main features require Pi sign-in (see requireAuth) */
 </style><link rel="stylesheet" href="max.css"><link rel="stylesheet" href="smooth.css"><link rel="stylesheet" href="responsive.css"><link rel="stylesheet" href="loop-data.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="liquid-glass.css"></head><body>
 <div id="loader"><div><div class="ring">
 <svg viewBox="0 0 120 120"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
@@ -249,21 +240,12 @@ body.auth-locked{overflow:hidden}
 <circle class="track" cx="60" cy="60" r="54"/><circle class="prog" cx="60" cy="60" r="54"/></svg><svg class="loader-mark" viewBox="0 0 150 150"><g fill="none" stroke-width="17" stroke-linecap="round"><path d="M42 38a48 48 0 0 1 58-8" stroke="#ff5a47"/><path d="M112 52a48 48 0 0 1-18 60" stroke="#00b8a9"/><path d="M78 122a48 48 0 0 1-48-58" stroke="#c4b0ff"/></g><text x="75" y="94" text-anchor="middle" font-size="54" font-weight="850" fill="#fff">π</text></svg></div>
 <p>PIONEER LOOP</p></div></div>
 <div id="cursor"></div><div id="cursorRing"></div><div id="progress"></div><div id="toasts"></div>
-<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
- <div class="gate-card">
-  <div class="gate-pi" aria-hidden="true">π</div>
-  <h2 id="gateTitle">Sign in with Pi</h2>
-  <p>Pioneer Loop is live on Pi testnet. Earning, staking, escrow and claims need your Pi account — there is no demo mode and no demo balance.</p>
-  <button id="gateAuthBtn" class="btn-violet magnetic">Sign in with Pi</button>
-  <div id="gateStatus">checking for Pi Browser…</div>
- </div>
-</div>
 <header id="nav"><div class="logo"><span class="coin triarc" aria-hidden="true"><svg viewBox="0 0 150 150"><g class="arcs" fill="none" stroke-width="19" stroke-linecap="round"><path d="M42 38a48 48 0 0 1 58-8" stroke="#ff5a47"/><path d="M112 52a48 48 0 0 1-18 60" stroke="#00b8a9"/><path d="M78 122a48 48 0 0 1-48-58" stroke="#7c3aed"/></g><circle cx="106" cy="28" r="10" fill="#ffb020"/><circle cx="100" cy="118" r="10" fill="#ff4fa3"/><circle cx="28" cy="58" r="10" fill="#38bdf8"/><text x="75" y="96" text-anchor="middle" font-size="58" font-weight="850" fill="#171321">π</text></svg></span>PIONEER<b>LOOP</b></div>
 <nav class="navlinks" id="navlinks"><span id="navPill"></span>
 <a href="#earn" data-s="earn" class="on">Layer 1 · Earn</a>
 <a href="#trade" data-s="trade">Layer 2 · Trade</a>
 <a href="#rise" data-s="rise">Layer 3 · Rise</a></nav>
-<div class="small"><span id="who" class="muted">sign-in required · Pi testnet</span>
+<div class="small"><span id="who" class="muted">browse freely · Pi testnet</span>
 <button id="authBtn" class="btn-violet magnetic" style="margin-left:10px">Sign in with Pi</button></div></header>
 
 <div class="hero" id="hero">
@@ -349,7 +331,7 @@ body.auth-locked{overflow:hidden}
 <h3 class="reveal" style="margin:70px 0 16px;font-size:26px;letter-spacing:-.02em;font-weight:900">Activity</h3>
 <div class="log reveal" id="log"></div>
 </main>
-<footer>Pioneer Loop · Pi Next Hackathon 2026 · Pi Auth + Pi Payments via Pi SDK · live Pi testnet · sign-in required · no demo balances</footer>
+<footer>Pioneer Loop · Pi Next Hackathon 2026 · Pi Auth + Pi Payments via Pi SDK · live Pi testnet · main features need Pi sign-in · no demo balances</footer>
 <script>
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -385,13 +367,10 @@ function render(){
   $('bar-trade').style.transform=`scaleX(${Math.min(1,S.escrow.filter(e=>e.state==='released').length/2)})`;
   $('bar-rise').style.transform=`scaleX(${Math.min(1,S.quests.length/4)})`;
   const signedIn=isSignedIn();
-  $('who').textContent=signedIn?'signed in as @'+authUser+' · Pi testnet':'sign-in required · Pi testnet';
+  $('who').textContent=signedIn?'signed in as @'+authUser+' · Pi testnet':'browse freely · Pi testnet';
   $('authBtn').textContent=signedIn?'@'+authUser:'Sign in with Pi';
   $('authBtn').disabled=signedIn;
-  $('authGate').classList.toggle('gone',signedIn);
-  document.body.classList.toggle('auth-locked',!signedIn);
-  if(!signedIn)$('gateStatus').textContent=piBrowser?'Pi Browser detected — sign in to continue':'open this app in Pi Browser to sign in';
-  for(const id of['stakeBtn','stakeBtn2']){const b=$(id);if(b){b.disabled=!signedIn;b.textContent=signedIn?'Stake π':'Sign in to stake π'}}
+  for(const id of['stakeBtn','stakeBtn2']){const b=$(id);if(b){b.disabled=false;b.textContent=signedIn?'Stake π':'Sign in to stake π'}}
   save();
 }
 function burst(x,y){
@@ -409,16 +388,18 @@ function burst(x,y){
 }
 const burstAt=el=>{if(!el)return;const r=el.getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2)};
 /* Pi SDK — live testnet only. No demo mode, no demo balances:
-   every feature needs a Pi sign-in verified server-side this session. */
+   main features need a Pi sign-in verified server-side this session; browsing is open. */
 let piBrowser=/pibrowser|pi-browser/i.test(navigator.userAgent||'');
 let authUser=null,authUid=null,accessToken=null;
 const isSignedIn=()=>Boolean(authUser&&accessToken);
 function requireAuth(action){
   if(isSignedIn())return true;
-  log('sign in with Pi first — '+action+' is live testnet only, no demo mode');
-  toast('Sign in with Pi first');
-  $('authGate').classList.remove('gone');
-  $('gateStatus').textContent=piBrowser?'Pi Browser detected — sign in to continue':'open this app in Pi Browser to sign in';
+  log('sign in with Pi first — '+action+' needs your Pi account (live testnet, no demo mode)');
+  if(!document.querySelector('.toast.signin')){toast('Sign in with Pi to use '+action);
+    document.querySelector('#toasts .toast:last-child')?.classList.add('signin')}
+  const b=$('authBtn');b.scrollIntoView({behavior:reduced?'auto':'smooth',block:'center'});
+  b.focus({preventScroll:true});
+  if(piBrowser)piAuth(); /* in Pi Browser, clicking a main feature starts sign-in */
   return false;
 }
 async function detectPiBrowser(){
@@ -429,7 +410,7 @@ async function detectPiBrowser(){
         new Promise(r=>setTimeout(()=>r(null),2500))]);
       if(info&&info.hostApp==='pi-browser')piBrowser=true;
     }
-  }catch(e){/* regular browser: stays signed out, gate stays up */}
+  }catch(e){/* regular browser: browsing stays open, features stay locked */}
   if(!isSignedIn())render();
   return piBrowser;
 }
@@ -437,11 +418,11 @@ async function piAuth(){
   if(isSignedIn())return true;
   if(!await detectPiBrowser()||!window.Pi){
     log('Pi Browser not detected — open Pioneer Loop in Pi Browser to sign in. Demo mode is disabled.');
-    $('gateStatus').textContent='open this app in Pi Browser to sign in';
+    toast('Open in Pi Browser to sign in');
     return false;
   }
   try{
-    $('gateStatus').textContent='waiting for Pi sign-in…';
+    toast('Waiting for Pi sign-in…');
     await Pi.init({version:'2.0',sandbox:true}); /* sandbox = Pi testnet */
     const a=await Pi.authenticate(['username','payments'],
       p=>log('incomplete payment found: '+p.identifier));
@@ -461,12 +442,11 @@ async function piAuth(){
   }catch(e){
     authUser=null;authUid=null;accessToken=null;
     log('Pi auth failed: '+e.message);
-    $('gateStatus').textContent='sign-in failed — try again';
+    toast('Sign-in failed — try again');
     render();return false;
   }
 }
 $('authBtn').onclick=piAuth;
-$('gateAuthBtn').onclick=piAuth;
 const authHeaders=()=>({'Content-Type':'application/json',
   ...(accessToken?{Authorization:'Bearer '+accessToken}:{})});
 function piPay(amount,memo,meta){return new Promise((res,rej)=>{
@@ -508,7 +488,7 @@ const TASKS=[
 {id:'t7',type:'Review listing',title:'Review a community listing',lang:'Trust check',pay:.15,xp:15,body:'Listing promises 10x Pi returns in 7 days, no product, DM to join. Verdict?',opts:['Scam risk — flag it','Looks legitimate','Needs more info']}];
 $('tasks').innerHTML=TASKS.map((t,i)=>`<div class="card tilt" style="--d:${i*80}ms"><div><span class="tag">${t.type}</span><span class="tag">${t.lang}</span></div>
 <h3>${t.title}</h3><div class="row"><span class="price">${t.pay} π</span><span class="muted small mono">+${t.xp} XP</span></div>
-<button class="btn-coral magnetic" data-task="${t.id}" ${S.done.includes(t.id)?'disabled':''}>${S.done.includes(t.id)?'Done ✓':'Start task'}</button></div>`).join('');
+<button class="btn-coral magnetic" data-task="${t.id}" ${S.done.includes(t.id)?'disabled':''}>${S.done.includes(t.id)?'Done ✓':isSignedIn()?'Start task':'Sign in to start'}</button></div>`).join('');
 document.querySelectorAll('[data-task]').forEach(b=>b.onclick=()=>{if(!requireAuth('earning'))return;const t=TASKS.find(x=>x.id===b.dataset.task);
 const w=$('work');w.style.display='block';w.innerHTML=`<h3>${t.title}</h3><p>${t.body}</p>`+
 t.opts.map((o,i)=>`<div class="opt" data-i="${i}">${o}</div>`).join('')+
@@ -532,7 +512,7 @@ function renderGigs(){$('gigs').innerHTML=GIGS.map((g,i)=>{const locked=S.rep<g.
 return `<div class="card tilt ${gigsSettled?'settled':''}" style="--d:${i*80}ms"><div>${g.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
 <h3>${g.title}</h3><div class="muted small">${g.who} · rating ${g.rating} · ${g.rep} Layer-1 XP · ${g.stake} π staked</div>
 ${locked?`<div class="small mono" style="color:var(--gold);font-weight:800">Unlock: ${g.needXP} XP + ${g.needStake} π staked (you: ${S.rep} XP, ${S.staked} π)</div>`:''}
-<div class="row"><span class="price">${g.price} π</span><button class="btn-teal magnetic" data-gig="${g.id}" ${locked?'disabled':''}>${locked?'Locked':'Hire · lock escrow'}</button></div></div>`}).join('');
+<div class="row"><span class="price">${g.price} π</span><button class="btn-teal magnetic" data-gig="${g.id}" ${locked&&isSignedIn()?'disabled':''}>${!isSignedIn()?'Sign in to hire':locked?'Locked':'Hire · lock escrow'}</button></div></div>`}).join('');
 document.querySelectorAll('[data-gig]').forEach(b=>b.onclick=async e=>{if(!requireAuth('escrow'))return;const g=GIGS.find(x=>x.id===b.dataset.gig);
 try{await piPay(g.price,'Escrow: '+g.title,{gig:g.id});S.escrow.push({...g,state:'locked'});log(`escrow locked: ${g.price} π hiring ${g.who} for "${g.title}"`);burstAt(e.target);render();renderEscrow()}catch(err){log('payment '+err.message)}});
 bindMagnetic($('gigs'));gigsSettled=true;}
@@ -555,7 +535,7 @@ let questsSettled=false;
 function renderQuests(){$('quests').innerHTML=QuestS.map((q,i)=>{const done=S.quests.includes(q.id),ok=q.need();
 return `<div class="card tilt ${questsSettled?'settled':''}" style="--d:${i*80}ms"><span class="tag">Quest</span><h3>${q.title}</h3>
 <div class="row"><span class="muted small mono">+${q.xp} XP · whitelist weight</span>
-<button class="btn-violet magnetic" data-q="${q.id}" ${done||!ok||!isSignedIn()?'disabled':''}>${done?'Claimed ✓':!isSignedIn()?'Sign in to claim':ok?'Claim':'Locked'}</button></div></div>`}).join('');
+<button class="btn-violet magnetic" data-q="${q.id}" ${done||(isSignedIn()&&!ok)?'disabled':''}>${done?'Claimed ✓':!isSignedIn()?'Sign in to claim':ok?'Claim':'Locked'}</button></div></div>`}).join('');
 document.querySelectorAll('[data-q]').forEach(b=>b.onclick=e=>{if(!requireAuth('quest claims'))return;const q=QuestS.find(x=>x.id===b.dataset.q);
 S.quests.push(q.id);S.rep+=q.xp;log(`quest claimed: ${q.title} +${q.xp} XP`);burstAt(e.target);render();renderQuests();renderProjects()});
 bindMagnetic($('quests'));questsSettled=true;}
@@ -569,7 +549,7 @@ function renderProjects(){$('projects').innerHTML=PROJECTS.map((p,i)=>{const cla
 return `<div class="card tilt ${projectsSettled?'settled':''}" style="--d:${i*80}ms"><span class="tag">Pre-launch campaign</span><h3>${p.name}</h3>
 <div class="muted small">funded by project: ${p.fund} (no upfront cash) · reward: ${p.reward}</div>
 <div class="small mono" style="color:var(--gold);font-weight:800">Claim needs ${p.needXP} XP + ${p.needStake} π staked (you: ${S.rep} XP, ${S.staked} π)</div>
-<button class="btn-violet magnetic" data-claim="${p.id}" ${claimed||!ok||!isSignedIn()?'disabled':''}>${claimed?'Whitelist claimed ✓':!isSignedIn()?'Sign in to claim':ok?'Claim whitelist spot':'Locked'}</button></div>`}).join('');
+<button class="btn-violet magnetic" data-claim="${p.id}" ${claimed||(isSignedIn()&&!ok)?'disabled':''}>${claimed?'Whitelist claimed ✓':!isSignedIn()?'Sign in to claim':ok?'Claim whitelist spot':'Locked'}</button></div>`}).join('');
 document.querySelectorAll('[data-claim]').forEach(b=>b.onclick=e=>{if(!requireAuth('whitelist claims'))return;const p=PROJECTS.find(x=>x.id===b.dataset.claim);
 S.claims.push(p.id);log(`whitelist claimed: ${p.name} — ${p.reward}`);burstAt(e.target);render();renderProjects()});
 bindMagnetic($('projects'));projectsSettled=true;}

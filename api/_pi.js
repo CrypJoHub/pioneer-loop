@@ -6,7 +6,7 @@ async function pi(pathname, method='GET', body){
 }
 function handler(fn){return async(req,res)=>{
   if(req.method!=='POST') return res.status(405).json({error:'POST only'});
-  try{const out=await fn(req.body||{}); return res.status(out.status).json(out.data);}
+  try{const out=await fn(req.body||{},req,res); if(out) return res.status(out.status).json(out.data); return;}
   catch(e){return res.status(500).json({error:e.message});}
 };}
 module.exports={pi,handler};

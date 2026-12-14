@@ -1,10 +1,12 @@
 // Pioneer Loop data API — profiles, community tasks, leaderboard, notifications.
+// Pi sign-in required (Bearer access token, verified server-side).
 // GET  /api/loop                 -> {tasks, leaderboard, durable}
 // POST /api/loop {action:'sync', profile:{user,bal,rep,staked,done,tier}}
 // POST /api/loop {action:'createTask', task:{...}}
 // POST /api/loop {action:'notify', user, notification:{title,body,icon}}
 // POST /api/loop {action:'readNotifications', user}
 const { load, save, durable } = require('./_store');
+const { verifyPiUser, unauthorized } = require('./_auth');
 
 const clean = (s, n) => String(s == null ? '' : s).replace(/[<>"'`]/g, '').trim().slice(0, n);
 const num = (v, max) => Math.max(0, Math.min(max, Number(v) || 0));
@@ -19,9 +21,11 @@ function leaderboard(db) {
 
 module.exports = async (req, res) => {
   try {
+    const me = await verifyPiUser(req);
+    if (!me) return unauthorized(res);
     const db = await load();
     if (req.method === 'GET') {
-      const user = clean((req.query || {}).user, 40);
+      const user = clean(me.username, 40);
       return res.status(200).json({
         ok: true, durable: durable(), tasks: db.tasks.slice(-50),
         leaderboard: leaderboard(db),
@@ -32,7 +36,7 @@ module.exports = async (req, res) => {
     const b = req.body || {};
 
     if (b.action === 'sync' && b.profile && b.profile.user) {
-      const p = b.profile, user = clean(p.user, 40);
+      const p = b.profile, user = clean(me.username, 40);
       const prev = db.profiles[user] || {};
       db.profiles[user] = {
         user,
@@ -60,15 +64,15 @@ module.exports = async (req, res) => {
         pay: Math.round(num(t.pay, 10) * 100) / 100 || 0.2,
         xp: Math.round(num(t.xp, 100)) || 20,
         body: clean(t.body, 400),
-        opts, by: clean(t.by, 40) || 'pioneer', at: Date.now(),
+        opts, by: clean(me.username, 40), at: Date.now(),
       };
       db.tasks.push(task); db.tasks = db.tasks.slice(-100);
       const mode = await save(db);
       return res.status(200).json({ ok: true, storage: mode, task });
     }
 
-    if (b.action === 'notify' && b.user && b.notification) {
-      const user = clean(b.user, 40);
+    if (b.action === 'notify' && b.notification) {
+      const user = clean(me.username, 40);
       const n = { id: 'n' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         title: clean(b.notification.title, 90), body: clean(b.notification.body, 220),
         icon: clean(b.notification.icon, 4) || 'π', at: Date.now(), read: false };
@@ -77,8 +81,8 @@ module.exports = async (req, res) => {
       return res.status(200).json({ ok: true, notification: n });
     }
 
-    if (b.action === 'readNotifications' && b.user) {
-      const user = clean(b.user, 40);
+    if (b.action === 'readNotifications') {
+      const user = clean(me.username, 40);
       (db.notifications[user] || []).forEach(n => { n.read = true; });
       await save(db);
       return res.status(200).json({ ok: true });

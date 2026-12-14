@@ -1,0 +1,89 @@
+/* Pioneer Loop — realistic hero phone: titanium bezel, side buttons,
+   Dynamic Island camera, glass reflections, layered shadows.
+   Loaded last; layout/motion/function untouched. */
+.phone-wrap::before{ /* coloured ambient glow behind the device */
+  content:"";position:absolute;inset:6% -8% 2%;z-index:-1;border-radius:50%;
+  background:radial-gradient(50% 42% at 50% 38%,rgba(124,58,237,.30),transparent 70%),
+             radial-gradient(42% 36% at 72% 72%,rgba(255,77,61,.22),transparent 70%);
+  filter:blur(26px);pointer-events:none}
+.phone-wrap::after{ /* soft ground shadow the phone floats above */
+  content:"";position:absolute;left:9%;right:9%;bottom:-36px;height:38px;z-index:-1;
+  border-radius:50%;pointer-events:none;
+  background:radial-gradient(50% 50% at 50% 50%,rgba(22,16,46,.42),rgba(22,16,46,0) 70%);
+  filter:blur(13px)}
+.phone{
+  position:relative;padding:11px;border-radius:52px;
+  /* brushed titanium frame: light catches top-left + bottom-right edges */
+  background:
+    linear-gradient(145deg,#f2f3f6 0%,#9ba0ac 10%,#33363f 26%,#626773 46%,
+      #191a20 64%,#7d838f 84%,#e8eaef 96%,#4a4e58 100%);
+  box-shadow:
+    0 2px 5px rgba(22,16,46,.35),                 /* contact */
+    0 28px 52px -18px rgba(22,16,46,.55),          /* near ambient */
+    0 74px 118px -38px rgba(22,16,46,.62),         /* far ambient */
+    0 44px 84px -42px rgba(124,58,237,.55),        /* violet rim spill */
+    inset 0 0 0 1px rgba(255,255,255,.62),         /* outer edge highlight */
+    inset 0 0 0 3px #0e0f13,                       /* black inner bezel line */
+    inset 2px 2px 4px rgba(255,255,255,.38),       /* top-left bevel light */
+    inset -2px -2px 5px rgba(0,0,0,.55);           /* bottom-right bevel shade */
+}
+.phone::before{ /* physical side buttons, protruding past the frame */
+  content:"";position:absolute;top:0;left:-3px;width:calc(100% + 6px);height:100%;
+  z-index:-1;pointer-events:none;background-repeat:no-repeat;
+  background-image:
+    linear-gradient(90deg,#565b66,#c9ced8 45%,#2c2f37),   /* silent switch */
+    linear-gradient(90deg,#565b66,#d6dae2 45%,#2c2f37),   /* volume up */
+    linear-gradient(90deg,#565b66,#d6dae2 45%,#2c2f37),   /* volume down */
+    linear-gradient(270deg,#565b66,#d6dae2 45%,#2c2f37);  /* power */
+  background-size:3px 30px,3px 54px,3px 54px,3px 94px;
+  background-position:0 112px,0 158px,0 222px,100% 176px;
+  filter:drop-shadow(0 2px 2px rgba(22,16,46,.35))}
+.phone::after{ /* glass reflection sweeping the whole front face */
+  content:"";position:absolute;inset:11px;border-radius:42px;z-index:6;pointer-events:none;
+  background:
+    radial-gradient(120% 60% at 18% -6%,rgba(255,255,255,.34),transparent 52%),
+    linear-gradient(115deg,rgba(255,255,255,.30) 0%,rgba(255,255,255,.09) 17%,
+      transparent 33%,transparent 66%,rgba(255,255,255,.13) 85%,transparent 97%);
+  mix-blend-mode:screen;opacity:.9;transition:opacity .6s var(--ease)}
+.phone:hover::after{opacity:1}
+.phone .screen{
+  border-radius:42px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.5),transparent 26%),
+    linear-gradient(170deg,#fff7ea,#ffeef4 45%,#e9f6ff);
+  box-shadow:
+    inset 0 0 0 1px rgba(10,8,24,.4),              /* display edge */
+    inset 0 1px 0 rgba(255,255,255,.75),           /* top glass lip */
+    inset 0 -18px 30px -22px rgba(22,16,46,.28),   /* bottom vignette */
+    inset 14px 0 26px -22px rgba(22,16,46,.20),
+    inset -14px 0 26px -22px rgba(22,16,46,.20)}
+.phone .screen::before{ /* home indicator */
+  content:"";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+  width:118px;height:5px;border-radius:999px;z-index:5;pointer-events:none;
+  background:rgba(22,16,46,.52);box-shadow:0 1px 0 rgba(255,255,255,.5)}
+.phone .notch{ /* Dynamic Island */
+  width:112px;height:30px;margin:-9px auto 17px;position:relative;
+  border-radius:999px;
+  background:radial-gradient(120% 160% at 30% 0%,#262832,#050508 62%);
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.28),
+    inset 0 -1px 2px rgba(0,0,0,.9),
+    0 3px 9px -3px rgba(22,16,46,.5)}
+.phone .notch::before{ /* front camera lens */
+  content:"";position:absolute;right:13px;top:50%;transform:translateY(-50%);
+  width:12px;height:12px;border-radius:50%;
+  background:radial-gradient(circle at 34% 32%,#9fc6ff 0 12%,#2c4a7d 34%,#0a1226 62%,#000 78%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.10),0 0 0 1px rgba(0,0,0,.85),
+    0 0 6px rgba(80,140,255,.35)}
+.phone .notch::after{ /* proximity sensor */
+  content:"";position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  width:5px;height:5px;border-radius:50%;background:#1b1e28;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.22)}
+@media(max-width:640px){
+  .phone{padding:9px;border-radius:44px}
+  .phone::after{inset:9px;border-radius:36px}
+  .phone .screen{border-radius:36px}
+  .phone .notch{width:96px;height:27px}
+  .phone-wrap::after{bottom:-26px;height:30px}
+}
+@media(prefers-reduced-motion:reduce){.phone::after{transition:none}}

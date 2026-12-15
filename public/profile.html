@@ -1085,8 +1085,32 @@ body[data-page="earn"] .fixednav a.active svg,body[data-page="trade"] .fixednav 
  .card .mini-stat{padding:16px!important}
 }
 </style>
-</head>
-<body data-page="profile">
+<style id="ploop-loader-css">
+#ploopLoader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle at 50% 38%,#fffdf7 0,#f7f3ea 34%,#ededed 72%);color:#171321;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;opacity:1;visibility:visible;transition:opacity .38s ease,visibility .38s ease;animation:ploopFailsafe .01s linear 2.4s forwards}
+#ploopLoader.done{opacity:0;visibility:hidden;pointer-events:none}
+.ploop-load-card{display:flex;flex-direction:column;align-items:center;gap:18px;transform:translateY(-8px)}
+.ploop-load-logo{width:118px;height:118px;filter:drop-shadow(0 18px 34px rgba(23,19,33,.14));animation:ploopFloat 1.15s ease-in-out infinite alternate}
+.ploop-load-logo .arcs{transform-origin:75px 75px;animation:ploopSpin 1.35s cubic-bezier(.65,.05,.25,1) infinite}
+.ploop-load-logo path{stroke-dasharray:92;stroke-dashoffset:92;animation:ploopDraw .72s ease forwards}
+.ploop-load-logo path:nth-child(2){animation-delay:.12s}.ploop-load-logo path:nth-child(3){animation-delay:.24s}
+.ploop-load-logo circle{transform-origin:center;animation:ploopDot .72s ease-in-out infinite alternate}
+.ploop-load-logo circle:nth-of-type(2){animation-delay:.16s}.ploop-load-logo circle:nth-of-type(3){animation-delay:.32s}
+.ploop-load-logo text{animation:ploopPi .72s ease-in-out infinite alternate;transform-origin:75px 75px}
+.ploop-load-word{font-size:15px;font-weight:850;letter-spacing:.34em;text-indent:.34em}
+.ploop-load-word b{color:#7c3aed}
+.ploop-load-sub{margin-top:-10px;font-size:11px;font-weight:650;letter-spacing:.18em;text-indent:.18em;color:#8a8496;text-transform:uppercase}
+.ploop-load-bar{width:150px;height:5px;border-radius:99px;background:rgba(23,19,33,.09);overflow:hidden}
+.ploop-load-bar i{display:block;height:100%;width:42%;border-radius:99px;background:linear-gradient(90deg,#ff5a47,#ffb020,#00b8a9,#7c3aed);animation:ploopBar .82s ease-in-out infinite alternate}
+@keyframes ploopSpin{to{transform:rotate(360deg)}}
+@keyframes ploopDraw{to{stroke-dashoffset:0}}
+@keyframes ploopFloat{to{transform:translateY(-6px) scale(1.025)}}
+@keyframes ploopDot{to{opacity:.45}}
+@keyframes ploopPi{to{transform:scale(1.06)}}
+@keyframes ploopBar{from{transform:translateX(-55%)}to{transform:translateX(190%)}}
+@keyframes ploopFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media (prefers-reduced-motion:reduce){#ploopLoader{transition-duration:.01s}.ploop-load-logo,.ploop-load-logo .arcs,.ploop-load-logo path,.ploop-load-logo circle,.ploop-load-logo text,.ploop-load-bar i{animation:none!important;stroke-dashoffset:0}}
+</style></head>
+<body data-page="profile"><div id="ploopLoader" role="status" aria-label="Loading Pioneer Loop"><div class="ploop-load-card"><svg class="ploop-load-logo" viewBox="0 0 150 150" aria-hidden="true"><rect width="150" height="150" rx="36" fill="#fffdf7"/><g class="arcs" fill="none" stroke-width="17" stroke-linecap="round"><path d="M42 38a48 48 0 0 1 58-8" stroke="#ff5a47"/><path d="M112 52a48 48 0 0 1-18 60" stroke="#00b8a9"/><path d="M78 122a48 48 0 0 1-48-58" stroke="#7c3aed"/></g><circle cx="106" cy="28" r="9" fill="#ffb020"/><circle cx="100" cy="118" r="9" fill="#ff4fa3"/><circle cx="28" cy="58" r="9" fill="#38bdf8"/><text x="75" y="94" text-anchor="middle" font-size="54" font-weight="850" fill="#171321">π</text></svg><div class="ploop-load-word">PIONEER<b>LOOP</b></div><div class="ploop-load-sub">Earn · Trade · Rise</div><div class="ploop-load-bar" aria-hidden="true"><i></i></div></div></div><noscript><style>#ploopLoader{display:none!important}</style></noscript><script>(function(){var l=document.getElementById('ploopLoader'),t=Date.now(),done=false;function hide(){if(done)return;done=true;var wait=Math.max(0,720-(Date.now()-t));setTimeout(function(){l.classList.add('done');setTimeout(function(){l.remove()},450)},wait)}if(document.readyState==='complete')hide();else{addEventListener('DOMContentLoaded',hide,{once:true});addEventListener('load',hide,{once:true});setTimeout(hide,1500)}})();</script>
 <header class="mainhead" id="nav"><a class="logo" href="index.html" aria-label="Pioneer Loop home"><span class="coin triarc" aria-hidden="true"><svg viewBox="0 0 150 150"><g class="arcs" fill="none" stroke-width="19" stroke-linecap="round"><path d="M42 38a48 48 0 0 1 58-8" stroke="#ff5a47"/><path d="M112 52a48 48 0 0 1-18 60" stroke="#00b8a9"/><path d="M78 122a48 48 0 0 1-48-58" stroke="#7c3aed"/></g><circle cx="106" cy="28" r="10" fill="#ffb020"/><circle cx="100" cy="118" r="10" fill="#ff4fa3"/><circle cx="28" cy="58" r="10" fill="#38bdf8"/><text x="75" y="96" text-anchor="middle" font-size="58" font-weight="850" fill="#171321">π</text></svg></span>PIONEER<b>LOOP</b></a>
 <div class="small"><span id="who" class="muted">browse freely · Pi testnet</span>
 <button type="button" id="authBtn" class="btn-violet magnetic">Sign in with Pi</button></div></header>

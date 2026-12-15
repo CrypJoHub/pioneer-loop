@@ -386,6 +386,12 @@ function renderHeader(){
  if(be)be.style.width=Math.min(100,S.done.length/Math.max(7,TASKS.length+S.customTasks.length)*100)+'%';
  if(bt)bt.style.width=Math.min(100,S.escrow.filter(e=>e.state==='released').length/2*100)+'%';
  if(br)br.style.width=Math.min(100,S.quests.length/4*100)+'%';
+ const hero=document.querySelector('#home .hero');
+ if(hero){const h=hero.querySelector('h1'),sub=hero.querySelector('.sub'),cta=hero.querySelector('[data-signin]');
+  if(isSignedIn()){if(h)h.textContent='Your loop is live';if(sub)sub.innerHTML='Signed in as @'+esc(authUser)+' · Pi testnet<br>'+S.rep+' XP · '+S.staked+' π staked';
+   if(cta){cta.innerHTML='Go to Earn →';cta.onclick=()=>location.href='earn.html';}}
+  else{if(h)h.textContent='No loop yet';if(sub)sub.innerHTML='Earn, trade and rise on Pi testnet<br>by signing in below';
+   if(cta){cta.innerHTML='<span class="plus">+</span> Sign in with Pi';cta.onclick=()=>requireAuth('Pioneer Loop');}}}
  renderBell();}
 function renderAll(){renderHeader();renderTasks();renderGigs();renderEscrow();
  renderQuests();renderProjects();renderLeaderboard();renderProfile();renderActivity();}

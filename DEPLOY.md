@@ -45,3 +45,8 @@ Push: upload public/{index,earn,trade,rise,profile}.html, public/app.js,
 public/logo.svg, server.js, DEPLOY.md to CrypJoHub/pioneer-loop; Vercel
 auto-deploys. Verify live /, /earn, /trade, /rise, /profile, /app.js,
 /api/health. Note: deleting old public assets on GitHub is optional cleanup.
+
+Sync audit deploy: also upload api/loop.js, api/_store.js, api/_cors.js,
+api/me.js, api/health.js, api/_pi.js, api/payments/complete.js,
+api/payments/a2u.js and server.js. Mock/clean-domain zip now includes
+app.js (same signed-in flows, API base pioneer-loop-main.vercel.app).

@@ -9,12 +9,16 @@ const loopHandler=require('./api/loop');
 const approveHandler=require('./api/payments/approve');
 const completeHandler=require('./api/payments/complete');
 const a2uHandler=require('./api/payments/a2u');
+const healthHandler=require('./api/health');
+const meHandler=require('./api/me');
 const DB_FILE=path.join(__dirname,'data','loop-db-v2.json'); // v2: demo-era data dropped
 try{ if(fs.existsSync(DB_FILE)) globalThis.__ploopDb=JSON.parse(fs.readFileSync(DB_FILE,'utf8')); }catch(e){}
 function persistDb(){ try{ fs.mkdirSync(path.dirname(DB_FILE),{recursive:true});
   fs.writeFileSync(DB_FILE,JSON.stringify(globalThis.__ploopDb||{})); }catch(e){} }
 const shimFor=res=>({status(c){this._c=c;return this},
-  json(o){persistDb();return send(res,this._c||200,o)}});
+  setHeader(k,v){res.setHeader(k,v);return this},
+  end(){persistDb();res.writeHead(this._c||204);return res.end()},
+  json(o){persistDb();res.writeHead(this._c||200,{'Content-Type':'application/json'});return res.end(JSON.stringify(o))}});
 http.createServer(async(req,res)=>{
   const body=await new Promise(r=>{let d='';req.on('data',c=>d+=c);req.on('end',()=>r(d?(()=>{try{return JSON.parse(d)}catch(e){return{}}})():{}))});
   try{
@@ -23,11 +27,9 @@ http.createServer(async(req,res)=>{
     if(req.url==='/api/payments/approve')  return approveHandler(apiReq,shimFor(res));
     if(req.url==='/api/payments/complete') return completeHandler(apiReq,shimFor(res));
     if(req.url==='/api/payments/a2u')      return a2uHandler(apiReq,shimFor(res));
-    if(req.url==='/api/me')                // verify Pi access token from Pi.authenticate
-      {const r=await fetch('https://api.minepi.com/v2/me',{headers:{Authorization:'Bearer '+body.accessToken}});
-       return send(res,r.status,await r.json().catch(()=>({})));}
+    if(req.url==='/api/me')return meHandler(apiReq,shimFor(res));
     if(req.url.startsWith('/api/loop'))    return loopHandler(apiReq,shimFor(res));
-    if(req.url==='/api/health')return send(res,200,{ok:true,app:'pioneer-loop',piKeyConfigured:Boolean(KEY)});
+    if(req.url==='/api/health')return healthHandler(apiReq,shimFor(res));
     if(req.url.startsWith('/api/'))return send(res,404,{error:'not found'});
     let rel=req.url==='/'?'index.html':decodeURIComponent(req.url.split('?')[0]).replace(/^\//,'');
     if(rel&&!path.extname(rel))rel+='.html'; // cleanUrls parity with Vercel

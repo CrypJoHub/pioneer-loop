@@ -140,3 +140,16 @@ payments; sign-in verification uses the user's Pi access token. `shots/` and bac
   locally and server-side, mark-read on open.
 - **Realistic phone:** titanium bezel, side buttons, Dynamic Island camera,
   glass reflections, home indicator, layered shadows (`public/phone.css`).
+
+### Signed-in sync (2026-12-15 audit)
+Per-user local state (`ploop:v3:<uid>`), auto Pi sign-in in Pi Browser on
+each page, and full profile restore from `GET /api/loop`: balance, pending
+payouts, XP/tier, streak, weekly goal, done tasks, escrow, quests, claims,
+activity and notifications. `/api/loop` sync merges by ID (never erases on
+empty/cross-device sync), derives XP from completed tasks/quests/releases,
+stake/escrow from completed Pi payment records, and balance only from
+settled app-to-user payouts (pending shown separately, never credited).
+Clean domain `pioneer-loop.vercel.app` calls the API on
+`pioneer-loop-main.vercel.app` (CORS allowlisted). Durable cross-device
+storage still needs Vercel KV/Upstash env vars; without them the server
+store is warm-instance memory.

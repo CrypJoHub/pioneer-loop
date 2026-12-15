@@ -1565,7 +1565,7 @@ document.addEventListener('click',e=>{
  }
  /* count-up stats (preserve suffix/prefix) */
  if('IntersectionObserver' in window&&!reduced){
-  var nums=document.querySelectorAll('.stat .big,.bal-big,.mini-stat b,.darkstat .big');
+  var nums=[...document.querySelectorAll('.stat .big,.bal-big,.mini-stat b,.darkstat .big')].filter(function(el){return !/^(prof|phone)/.test(el.id||'');});
   var cio=new IntersectionObserver(function(es){es.forEach(function(en){
    if(!en.isIntersecting)return;cio.unobserve(en.target);
    var el=en.target,txt=el.textContent.trim(),m=txt.match(/^([^0-9]*)([0-9][0-9,]*\.?[0-9]*)(.*)$/);if(!m)return;

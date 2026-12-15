@@ -5,32 +5,74 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let S;try{S=JSON.parse(localStorage.getItem('ploop')||'null')}catch(e){S=null}
-if(!S||S.v!==2)S={v:2,bal:0,rep:0,done:[],escrow:[],quests:[],claims:[],staked:0,user:null,customTasks:[],notifications:[],activity:[]};
-['claims','done','escrow','quests','customTasks','notifications','activity'].forEach(k=>S[k]=Array.isArray(S[k])?S[k]:[]);
-const save=()=>{try{localStorage.setItem('ploop',JSON.stringify(S))}catch(e){}};
+const API_BASE=location.hostname==='pioneer-loop.vercel.app'
+ ?'https://pioneer-loop-main.vercel.app':'';
+const apiUrl=path=>API_BASE+path;
+const blankState=()=>({v:3,bal:0,pending:0,rep:0,done:[],doneAt:{},escrow:[],
+ quests:[],claims:[],staked:0,user:null,uid:null,customTasks:[],notifications:[],
+ activity:[],activeDays:[],payouts:[],streakN:0,lastDay:null,syncState:'signed-out'});
+let S=blankState();
+const stateKey=()=>S.uid||S.user?'ploop:v3:'+(S.uid||S.user):null;
+function normalizeState(x){
+ const b=blankState();if(!x||typeof x!=='object')return b;
+ Object.assign(b,x);b.v=3;
+ ['done','escrow','quests','claims','customTasks','notifications','activity','activeDays','payouts']
+  .forEach(k=>b[k]=Array.isArray(b[k])?b[k]:[]);
+ b.doneAt=b.doneAt&&typeof b.doneAt==='object'?b.doneAt:{};
+ b.bal=Number(b.bal)||0;b.pending=Number(b.pending)||0;b.rep=Number(b.rep)||0;
+ b.staked=Number(b.staked)||0;
+ b.activity=b.activity.map(a=>typeof a==='string'
+  ?{id:'legacy'+Math.abs([...a].reduce((n,c)=>n*31+c.charCodeAt(0)|0,7)),at:Date.now(),type:'legacy',message:a.replace(/^\[[^\]]+\]\s*/,'')}
+  :a).filter(a=>a&&a.message);
+ return b;}
+function loadUserState(user,uid){
+ let raw=null;
+ try{raw=JSON.parse(localStorage.getItem('ploop:v3:'+(uid||user))||'null');
+  if(!raw&&uid)raw=JSON.parse(localStorage.getItem('ploop:v3:'+user)||'null');
+  if(!raw){const legacy=JSON.parse(localStorage.getItem('ploop')||'null');
+   if(legacy&&legacy.user===user)raw=legacy;}
+ }catch(e){}
+ S=normalizeState(raw);S.user=user;S.uid=uid||S.uid||null;
+ touchActiveDay(false);save();}
+const save=()=>{const k=stateKey();if(!k)return;
+ try{localStorage.setItem(k,JSON.stringify(S))}catch(e){}};
 const tier=()=>S.rep>=300?'Whitelist Elite':S.rep>=150?'Trusted':S.rep>=50?'Verified':'Newcomer';
-/* streak */
-(function(){const today=new Date().toDateString();
- if(S.lastDay!==today){const y=new Date(Date.now()-864e5).toDateString();
-  S.streakN=(S.lastDay===y)?(S.streakN||1)+1:1;S.lastDay=today;save();}})();
+const dayKey=(at)=>{const d=new Date(at||Date.now());
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function computeStreak(){
+ const set=new Set(S.activeDays);let d=new Date();let n=0;
+ if(!set.has(dayKey(d)))d=new Date(d-864e5);
+ while(set.has(dayKey(d))){n++;d=new Date(d-864e5);}
+ S.streakN=n;return n;}
+function touchActiveDay(persist=true){
+ const today=dayKey();
+ if(!S.activeDays.includes(today))S.activeDays.push(today);
+ S.activeDays=[...new Set(S.activeDays)].slice(-400);
+ S.lastDay=today;computeStreak();if(persist)save();}
 function toast(msg){const t=$('toast');if(t){t.textContent=msg;t.classList.add('show');
  clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3200);}}
-function log(m){const line=`[${new Date().toLocaleTimeString()}] ${m}`;
- S.activity=[line,...S.activity].slice(0,60);save();renderActivity();
+function log(m,type,meta){
+ const event={id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+  at:Date.now(),type:type||'activity',message:String(m),...(meta||{})};
+ if(isSignedIn()){
+  S.activity=[event,...S.activity].slice(0,120);touchActiveDay(false);save();
+  renderActivity();syncSoon();
+ }
  if(/→|claimed|staked|released|locked:|auth OK|published/.test(m))toast(m);
- notifyFromLog(m);}
+ notifyFromLog(m);
+ return event;}
 function renderActivity(){const el=$('activityLog');if(!el)return;
- el.innerHTML=S.activity.length?S.activity.map(l=>{
-  const m=l.match(/^(\[[^\]]+\])\s*(.*)$/);
-  return `<div><span class="when">${esc(m?m[1]:'')}</span> ${esc(m?m[2]:l)}</div>`;}).join('')
- :'<span class="when">[ready]</span> Pioneer Loop ready. Layer 1: daily tasks earn Pi + XP.';}
+ if(!isSignedIn()){el.innerHTML='<span class="when">[signed out]</span> Sign in with Pi to see your tracked activity.';return;}
+ el.innerHTML=S.activity.length?S.activity.map(a=>{
+  const when=new Date(a.at||Date.now()).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  return `<div><span class="when">[${esc(when)}]</span> ${esc(a.message)}</div>`;}).join('')
+ :'<span class="when">[ready]</span> No activity yet. Complete a task to start your loop.';}
 /* notifications */
 function notify(title,body,icon,quiet){
  const n={id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
   title,body,icon:icon||'π',at:Date.now(),read:false};
  S.notifications=[n,...S.notifications].slice(0,50);save();renderBell();
- if(!quiet&&isSignedIn())fetch('/api/loop',{method:'POST',headers:authHeaders(),
+ if(!quiet&&isSignedIn())fetch(apiUrl('/api/loop'),{method:'POST',headers:authHeaders(),
   body:JSON.stringify({action:'notify',notification:n})}).catch(()=>{});}
 let lastLog='';
 function notifyFromLog(first){if(!first||first===lastLog)return;lastLog=first;
@@ -53,7 +95,7 @@ function toggleNotifs(){let p=$('notifPanel');
   :'<p>Nothing yet. Complete a task and payouts, escrow and whitelist alerts land here.</p>');
  if(S.notifications.some(n=>!n.read))setTimeout(()=>{S.notifications.forEach(n=>n.read=true);
   save();renderBell();
-  if(isSignedIn())fetch('/api/loop',{method:'POST',headers:authHeaders(),
+  if(isSignedIn())fetch(apiUrl('/api/loop'),{method:'POST',headers:authHeaders(),
    body:JSON.stringify({action:'readNotifications'})}).catch(()=>{});},900);}
 /* ---------- Pi auth (real, server-verified) ---------- */
 let piBrowser=/pibrowser|pi-browser/i.test(navigator.userAgent||'');
@@ -84,45 +126,63 @@ async function piAuth(){
   return false;}
  try{toast('Waiting for Pi sign-in…');
   await Pi.init({version:'2.0',sandbox:true});
-  const a=await Pi.authenticate(['username','payments'],
-   p=>log('incomplete payment found: '+p.identifier));
-  const vr=await fetch('/api/me',{method:'POST',
+  const a=await Pi.authenticate(['username','payments'],p=>{window.__ploopIncomplete=p;});
+  const vr=await fetch(apiUrl('/api/me'),{method:'POST',
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({accessToken:a.accessToken})});
   const me=await vr.json().catch(()=>({}));
   if(!vr.ok||!me.username||me.username!==a.user.username)
    throw new Error('server could not verify Pi sign-in');
   authUser=me.username;authUid=me.uid||a.user.uid;accessToken=a.accessToken;
-  S.user=authUser;save();
-  log('Pi auth OK: @'+authUser+' (testnet)');
+  loadUserState(authUser,authUid);S.syncState='syncing';save();
+  const inc=window.__ploopIncomplete;
+  if(inc&&inc.identifier&&inc.transaction&&inc.transaction.txid){
+   try{await fetch(apiUrl('/api/payments/complete'),{method:'POST',headers:authHeaders(),
+    body:JSON.stringify({paymentId:inc.identifier,txid:inc.transaction.txid})});}catch(e){}
+   window.__ploopIncomplete=null;}
+  log('Pi auth OK: @'+authUser+' (Pi testnet)','signin');
   if(!S.notifications.length)notify('Welcome to Pioneer Loop',
    'Layer 1 tasks are live on Pi testnet. Earn XP today, then trade and rise.','π',true);
-  renderAll();pull().then(syncNow);
+  renderAll();await pull();await syncNow();
   dispatchEvent(new CustomEvent('ploop-auth',{detail:{user:authUser}}));
   return true;
- }catch(e){authUser=null;authUid=null;accessToken=null;
-  log('Pi auth failed: '+e.message);toast('Sign-in failed — try again');
+ }catch(e){authUser=null;authUid=null;accessToken=null;S=blankState();
+  sessionStorage.setItem('ploopAutoAuthFailed','1');toast('Sign-in failed — try again');
   renderAll();return false;}}
 function piPay(amount,memo,meta){return new Promise((res,rej)=>{
  if(!isSignedIn()||!piBrowser)
   return rej(new Error('sign in with Pi in Pi Browser first — no demo payments'));
  if(!(amount>0))return rej(new Error('enter an amount above 0'));
  Pi.createPayment({amount,memo,metadata:meta},{
-  onReadyForServerApproval:id=>fetch('/api/payments/approve',{method:'POST',
+  onReadyForServerApproval:id=>fetch(apiUrl('/api/payments/approve'),{method:'POST',
    headers:authHeaders(),body:JSON.stringify({paymentId:id})}),
-  onReadyForServerCompletion:(id,tx)=>fetch('/api/payments/complete',{method:'POST',
+  onReadyForServerCompletion:(id,tx)=>fetch(apiUrl('/api/payments/complete'),{method:'POST',
    headers:authHeaders(),body:JSON.stringify({paymentId:id,txid:tx})})
-   .then(r=>{if(!r.ok)throw new Error('server completion failed');res(tx)}).catch(rej),
+   .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'server completion failed');res({paymentId:id,txid:tx,payment:d.payment})}).catch(rej),
   onCancel:()=>rej(new Error('cancelled')),onError:e=>rej(e)});});}
 async function requestPayout(amount,memo,meta){
  if(!requireAuth('task payouts'))return{settled:false};
- try{const r=await fetch('/api/payments/a2u',{method:'POST',headers:authHeaders(),
+ const ref=(meta&&meta.task)||'';
+ if(ref&&S.payouts.some(x=>x.ref===ref))return{settled:false,duplicate:true};
+ try{const r=await fetch(apiUrl('/api/payments/a2u'),{method:'POST',headers:authHeaders(),
    body:JSON.stringify({amount,memo,metadata:meta||{},uid:authUid})});
   const d=await r.json().catch(()=>({}));
-  if(r.ok&&d.settled===true){S.bal+=amount;save();renderAll();return{settled:true}}
-  log('payout of '+amount+' π pending app-wallet settlement — balance not credited');
-  return{settled:false};
- }catch(e){log('payout request failed — balance not credited');return{settled:false}}}
+  const payout=d.payout||{id:d.identifier||('payout-'+ref+'-'+Date.now()),ref,
+   amount,state:d.settled===true?'settled':'pending',
+   paymentId:d.identifier||'',at:Date.now()};
+  S.payouts=[payout,...S.payouts.filter(x=>x.id!==payout.id&&x.ref!==ref)].slice(0,100);
+  S.pending=S.payouts.filter(x=>x.state!=='settled').reduce((n,x)=>n+Number(x.amount||0),0);
+  if(r.ok&&d.settled===true){S.bal+=amount;save();renderAll();syncSoon();return{settled:true,payout}}
+  save();renderAll();
+  log('payout of '+amount+' π pending app-wallet settlement — balance not credited','payout-pending',{amount,ref,paymentId:payout.paymentId});
+  return{settled:false,payout};
+ }catch(e){
+  const payout={id:'payout-'+ref+'-'+Date.now(),ref,amount,state:'pending',paymentId:'',at:Date.now()};
+  S.payouts=[payout,...S.payouts].slice(0,100);
+  S.pending=S.payouts.filter(x=>x.state!=='settled').reduce((n,x)=>n+Number(x.amount||0),0);
+  save();renderAll();
+  log('payout request saved as pending — balance not credited','payout-pending',{amount,ref});
+  return{settled:false,payout};}}
 window.PioneerLoopAuth={isSignedIn,requireAuth,requestPayout,
  user:()=>authUser,uid:()=>authUid,token:()=>accessToken,headers:authHeaders};
 /* ---------- catalogue ---------- */
@@ -183,9 +243,10 @@ function openTask(id,all){
   o.classList.add('sel');$('submitTask').disabled=false;});
  $('submitTask').onclick=()=>{
   if(!requireAuth('earning'))return;
-  if(!S.done.includes(t.id)){S.done.push(t.id);S.rep+=Number(t.xp);save();
+  const first=!S.done.includes(t.id);
+  if(first){S.done.push(t.id);S.doneAt[t.id]=Date.now();S.rep+=Number(t.xp);save();
    requestPayout(Number(t.pay),'Pioneer Loop task '+t.id,{task:t.id});}
-  log(`task ${t.id} consensus reached → +${t.xp} XP, ${Number(t.pay).toFixed(2)} π payout requested (testnet)`);
+  log(`task ${t.id} consensus reached → +${t.xp} XP, ${Number(t.pay).toFixed(2)} π payout requested (testnet)`,'task',{ref:t.id,xp:Number(t.xp),amount:Number(t.pay)});
   w.innerHTML=`<h3>Consensus reached &nbsp;<span class="reward">+${Number(t.pay).toFixed(2)} π</span></h3>
    <p>Testnet payout requested via Pi app-to-user payment; balance updates only on settlement. +${t.xp} Reputation XP added.</p>`;
   renderAll();syncSoon();};}
@@ -200,9 +261,12 @@ function renderGigs(){const g=$('gigRows');if(!g)return;
  g.querySelectorAll('[data-gig]').forEach(b=>b.onclick=async()=>{
   if(!requireAuth('escrow'))return;
   const x=GIGS.find(v=>v.id===b.dataset.gig);
-  try{await piPay(x.price,'Escrow: '+x.title,{gig:x.id});
-   S.escrow.push({...x,state:'locked'});save();
-   log(`escrow locked: ${x.price} π hiring ${x.who} for "${x.title}"`);
+  if(S.escrow.some(e=>e.gigId===x.id&&e.state==='locked')){toast('Escrow already locked for this gig');return;}
+  try{const paid=await piPay(x.price,'Escrow: '+x.title,{gig:x.id});
+   S.escrow.unshift({id:paid.paymentId,gigId:x.id,title:x.title,who:x.who,
+    price:x.price,state:'locked',paymentId:paid.paymentId,txid:paid.txid,
+    at:Date.now(),updatedAt:Date.now()});save();
+   log(`escrow locked: ${x.price} π hiring ${x.who} for "${x.title}"`,'escrow-locked',{ref:x.id,amount:x.price,paymentId:paid.paymentId,txid:paid.txid});
    renderAll();syncSoon();
   }catch(err){log('payment '+err.message);}});}
 function renderEscrow(){const el=$('escrowLedger');if(!el)return;
@@ -213,12 +277,12 @@ function renderEscrow(){const el=$('escrowLedger');if(!el)return;
   :'<p>No active escrow. Hire a worker to lock Pi. Locked escrow can be approved &amp; released on delivery (+25 XP), or disputed for arbitrator review.</p>';
  el.querySelectorAll('[data-rel]').forEach(b=>b.onclick=()=>{
   if(!requireAuth('escrow release'))return;
-  const it=S.escrow[b.dataset.rel];it.state='released';S.rep+=25;save();
-  log(`escrow released: ${it.price} π → seller (+25 XP)`);renderAll();syncSoon();});
+  const it=S.escrow[b.dataset.rel];if(it.state!=='released'){it.state='released';it.updatedAt=Date.now();S.rep+=25;}save();
+  log(`escrow released: ${it.price} π → seller (+25 XP)`,'escrow-released',{ref:it.gigId||it.id,amount:it.price,xp:25,paymentId:it.paymentId||'',txid:it.txid||''});renderAll();syncSoon();});
  el.querySelectorAll('[data-dis]').forEach(b=>b.onclick=()=>{
   if(!requireAuth('disputes'))return;
-  const it=S.escrow[b.dataset.dis];it.state='disputed — arbitrator review';save();
-  log('dispute opened, staked arbitrators notified');renderAll();});}
+  const it=S.escrow[b.dataset.dis];it.state='disputed — arbitrator review';it.updatedAt=Date.now();save();
+  log('dispute opened, staked arbitrators notified','escrow-disputed',{ref:it.gigId||it.id,amount:it.price});renderAll();syncSoon();});}
 function renderQuests(){const g=$('questRows');if(!g)return;
  g.innerHTML=QUESTS.map(q=>{const done=S.quests.includes(q.id),ok=q.need();
   return `<article class="row"><div class="ric">${ICONS[q.icon]}</div>
@@ -229,7 +293,7 @@ function renderQuests(){const g=$('questRows');if(!g)return;
   if(!requireAuth('quest claims'))return;
   const q=QUESTS.find(v=>v.id===b.dataset.q);
   if(!S.quests.includes(q.id)){S.quests.push(q.id);S.rep+=q.xp;save();}
-  log(`quest claimed: ${q.title} +${q.xp} XP`);renderAll();syncSoon();});}
+  log(`quest claimed: ${q.title} +${q.xp} XP`,'quest',{ref:q.id,xp:q.xp});renderAll();syncSoon();});}
 function renderProjects(){const g=$('projectRows');if(!g)return;
  g.innerHTML=PROJECTS.map(p=>{const claimed=S.claims.includes(p.id),
    ok=S.rep>=p.needXP&&S.staked>=p.needStake;
@@ -243,7 +307,7 @@ function renderProjects(){const g=$('projectRows');if(!g)return;
   if(!requireAuth('whitelist claims'))return;
   const p=PROJECTS.find(v=>v.id===b.dataset.claim);
   if(!S.claims.includes(p.id)){S.claims.push(p.id);save();}
-  log(`whitelist claimed: ${p.name} — ${p.reward}`);renderAll();syncSoon();});}
+  log(`whitelist claimed: ${p.name} — ${p.reward}`,'whitelist',{ref:p.id});renderAll();syncSoon();});}
 let serverBoard=null;
 function renderLeaderboard(){const el=$('boardRows');if(!el)return;
  if(!isSignedIn()){
@@ -254,7 +318,7 @@ function renderLeaderboard(){const el=$('boardRows');if(!el)return;
   const b=$('boardSignIn');if(b)b.onclick=()=>requireAuth('the leaderboard');
   return;}
  const mine={user:authUser,rep:S.rep,staked:S.staked,done:S.done.length,
-  tier:tier(),weight:S.rep+Math.round(S.staked*50)};
+  tier:tier(),weight:S.rep+Math.round(S.staked*50),streakN:S.streakN};
  let rows=(serverBoard||[]).filter(r=>r.user!==mine.user);
  rows.push(mine);rows.sort((a,b)=>b.weight-a.weight);rows=rows.slice(0,10);
  const max=Math.max(1,rows[0].weight);
@@ -266,24 +330,47 @@ function renderLeaderboard(){const el=$('boardRows');if(!el)return;
   <span class="lb-weight">${Number(r.weight).toLocaleString()}<small>weight</small></span></div>`).join('');}
 function renderProfile(){
  const set=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
+ computeStreak();
+ const signed=isSignedIn();
  set('profBal',S.bal.toFixed(2)+' π');set('profRep',S.rep+' XP');
- set('profTier',tier());set('profStreak',(S.streakN||1)+((S.streakN||1)===1?' day':' days'));
+ set('profTier',tier());
+ set('profStreak',signed?(S.streakN+' day'+(S.streakN===1?'':'s')):'0 days');
  set('profOrb',S.bal.toFixed(2)+' π');set('profXpBig',S.rep+' XP');
- set('profGreet',isSignedIn()?'Good day, @'+authUser:'Good day, Pioneer');
- set('phoneBal',S.bal.toFixed(2));set('phoneTier',tier());}
+ set('profGreet',signed?'Good day, @'+authUser:'Good day, Pioneer');
+ set('phoneBal',S.bal.toFixed(2));set('phoneTier',tier());
+ const phoneGreet=document.querySelector('.phone h4');
+ if(phoneGreet)phoneGreet.textContent=signed?'Good day, @'+authUser:'Good day, Pioneer';
+ const phoneStreak=document.querySelector('.phone .streak');
+ if(phoneStreak)phoneStreak.textContent='streak '+(signed?S.streakN:0)+' day'+((signed?S.streakN:0)===1?'':'s')+' · tier '+tier();
+ const weekStart=Date.now()-6*864e5;
+ const weekTasks=Object.values(S.doneAt).filter(at=>at>=weekStart).length;
+ set('profWeekGoal',weekTasks+' / 7 tasks');
+ set('profWeekText',signed?(weekTasks>=7?'Weekly goal complete ✓':(7-weekTasks)+' more task'+(7-weekTasks===1?'':'s')+' this week'):'Sign in to track your week');
+ const bars=$('profWeekBars');
+ if(bars){
+  const counts=Array.from({length:7},(_,i)=>{
+   const key=dayKey(Date.now()-(6-i)*864e5);
+   return S.activity.filter(a=>dayKey(a.at)===key).length;});
+  const max=Math.max(1,...counts);
+  bars.innerHTML=counts.map(n=>`<i style="height:${Math.max(12,Math.round(n/max*100))}%" title="${n} activities"></i>`).join('');}
+ const note=document.querySelector('.browsenote');
+ if(note)note.textContent=!signed
+  ?'browse freely · Pi testnet · sign in to sync your profile · no demo balances'
+  :'Pi testnet · @'+authUser+' · '+(S.syncState==='synced'?'profile synced ✓':S.syncState==='offline'?'saved on device · sync pending':'syncing…')
+   +(S.pending>0?' · '+S.pending.toFixed(2)+' π payout pending settlement':'');}
 function renderHeader(){
  const who=$('who'),btn=$('authBtn');
  if(who)who.textContent=isSignedIn()?'signed in as @'+authUser+' · Pi testnet':'browse freely · Pi testnet';
  if(btn){btn.textContent=isSignedIn()?'@'+authUser:'Sign in with Pi';
   btn.disabled=isSignedIn();btn.removeAttribute('data-toast');
-  btn.onclick=piAuth;}
+  btn.onclick=()=>{sessionStorage.removeItem('ploopAutoAuthFailed');piAuth();};}
  document.querySelectorAll('[data-stake-btn]').forEach(b=>{
   b.textContent=isSignedIn()?'Stake π':'Sign in to stake π';});
  document.querySelectorAll('[data-staked]').forEach(e=>{
   e.textContent='staked: '+S.staked+' π'+(e.dataset.staked==='weight'
    ?' · whitelist weight: '+(S.rep+Math.round(S.staked*50))+' ('+S.rep+' XP + '+S.staked+' π staked)':'');});
  const be=$('bar-earn'),bt=$('bar-trade'),br=$('bar-rise');
- if(be)be.style.width=Math.min(100,S.done.length/7*100)+'%';
+ if(be)be.style.width=Math.min(100,S.done.length/Math.max(7,TASKS.length+S.customTasks.length)*100)+'%';
  if(bt)bt.style.width=Math.min(100,S.escrow.filter(e=>e.state==='released').length/2*100)+'%';
  if(br)br.style.width=Math.min(100,S.quests.length/4*100)+'%';
  renderBell();}
@@ -294,8 +381,10 @@ async function doStake(input,btn){
  if(!requireAuth('staking'))return;
  const a=parseFloat(input&&input.value)||0;
  if(!(a>0)){toast('Enter an amount above 0');return;}
- try{await piPay(a,'Pioneer Loop stake',{type:'stake'});
-  S.staked+=a;save();log(`staked ${a} π — trust + whitelist weight up`);
+ try{const paid=await piPay(a,'Pioneer Loop stake',{type:'stake'});
+  S.staked=Math.round((S.staked+a)*100)/100;save();
+  log(`staked ${a} π — trust + whitelist weight up`,'stake',{amount:a,paymentId:paid.paymentId,txid:paid.txid});
+  if(input)input.value='';
   renderAll();syncSoon();
  }catch(e){log('stake '+e.message);}}
 document.querySelectorAll('[data-stake-btn]').forEach(b=>{
@@ -317,12 +406,15 @@ if(form){const clone=form.cloneNode(true);form.replaceWith(clone);
    body:$('ctBody').value.trim().slice(0,400),opts,by:authUser,at:Date.now()};
   if(!t.title)return;
   S.customTasks.push(t);save();renderTasks();
-  log('community task published: '+t.title);
+  log('community task published: '+t.title,'task-published',{ref:t.id});
   toast('Task published ✓ synced to the Loop');
-  fetch('/api/loop',{method:'POST',headers:authHeaders(),
+  fetch(apiUrl('/api/loop'),{method:'POST',headers:authHeaders(),
    body:JSON.stringify({action:'createTask',task:t})})
    .then(r=>r.json()).then(d=>{if(d.task&&d.task.id!==t.id){
-     t.id=d.task.id;save();renderTasks();}})
+     const old=t.id;t.id=d.task.id;
+     S.done=S.done.map(id=>id===old?t.id:id);
+     if(S.doneAt[old]){S.doneAt[t.id]=S.doneAt[old];delete S.doneAt[old];}
+     save();renderTasks();syncSoon();}})
    .catch(()=>toast('Published ✓ saved on this device (offline)'));
   clone.reset();$('ctLang').value='English';$('ctPay').value='0.25';$('ctXp').value='25';});}
 /* sign-in CTAs + notifications bell */
@@ -334,32 +426,59 @@ if(bell){bell.removeAttribute('data-toast');bell.onclick=e=>{
 document.addEventListener('click',e=>{const p=$('notifPanel');
  if(p&&p.classList.contains('open')&&!p.contains(e.target))p.classList.remove('open');});
 /* ---------- API sync ---------- */
-let syncTimer=0;
-function syncSoon(){clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,700);}
+let syncTimer=0,syncing=false,syncQueued=false;
+function syncSoon(){clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,500);}
+function statePayload(){return {done:S.done,doneAt:S.doneAt,escrow:S.escrow,
+ quests:S.quests,claims:S.claims,activity:S.activity,activeDays:S.activeDays,
+ payouts:S.payouts};}
+function adoptServer(d){
+ if(!d)return;
+ if(Array.isArray(d.tasks)){
+  const serverIds=new Set(d.tasks.map(t=>t.id));
+  S.customTasks=[...d.tasks,...S.customTasks.filter(t=>!serverIds.has(t.id))].slice(-100);}
+ if(Array.isArray(d.notifications)){
+  const map=new Map([...S.notifications,...d.notifications].map(n=>[n.id,n]));
+  S.notifications=[...map.values()].sort((a,b)=>b.at-a.at).slice(0,50);}
+ if(d.leaderboard)serverBoard=d.leaderboard;
+ const p=d.profile;if(!p)return;
+ const localActivity=S.activity,localDone=S.done,localEscrow=S.escrow;
+ S.bal=Number(p.bal)||0;S.pending=Number(p.pending)||0;
+ S.rep=Number(p.rep)||0;S.staked=Number(p.staked)||0;
+ S.done=[...new Set([...(p.done||[]),...localDone])];
+ S.doneAt={...(p.doneAt||{}),...S.doneAt};
+ S.quests=[...new Set([...(p.quests||[]),...S.quests])];
+ S.claims=[...new Set([...(p.claims||[]),...S.claims])];
+ const esc=new Map([...localEscrow,...(p.escrow||[])].map(e=>[e.id||e.paymentId,e]));
+ S.escrow=[...esc.values()];
+ const act=new Map([...localActivity,...(p.activity||[])].map(a=>[a.id,a]));
+ S.activity=[...act.values()].sort((a,b)=>b.at-a.at).slice(0,120);
+ S.activeDays=[...new Set([...(p.activeDays||[]),...S.activeDays])].slice(-400);
+ const pay=new Map([...S.payouts,...(p.payouts||[])].map(x=>[x.id,x]));
+ S.payouts=[...pay.values()];
+ S.syncState='synced';S.lastSyncAt=Date.now();computeStreak();save();renderAll();}
 async function syncNow(){
- renderLeaderboard();
- if(!isSignedIn())return;
- try{const r=await fetch('/api/loop',{method:'POST',headers:authHeaders(),
-   body:JSON.stringify({action:'sync',profile:{user:authUser,bal:S.bal,
-    rep:S.rep,staked:S.staked,done:S.done.length,tier:tier()}})});
+ if(!isSignedIn())return false;
+ if(syncing){syncQueued=true;return false;}
+ syncing=true;S.syncState='syncing';renderProfile();
+ try{const r=await fetch(apiUrl('/api/loop'),{method:'POST',headers:authHeaders(),
+   body:JSON.stringify({action:'sync',state:statePayload()})});
   const d=await r.json().catch(()=>({}));
-  if(d.leaderboard){serverBoard=d.leaderboard;renderLeaderboard();}
- }catch(e){}}
+  if(!r.ok)throw new Error(d.error||'sync failed');
+  adoptServer(d);return true;
+ }catch(e){S.syncState='offline';save();renderProfile();return false;}
+ finally{syncing=false;if(syncQueued){syncQueued=false;syncSoon();}}}
 async function pull(){
- if(!isSignedIn())return;
- try{const r=await fetch('/api/loop?user='+encodeURIComponent(authUser),
-   {headers:authHeaders()});
+ if(!isSignedIn())return false;
+ try{const r=await fetch(apiUrl('/api/loop'),{headers:authHeaders()});
   const d=await r.json().catch(()=>({}));
-  if(Array.isArray(d.tasks))d.tasks.forEach(t=>{
-   if(!S.customTasks.some(x=>x.id===t.id))S.customTasks.push(t);});
-  if(Array.isArray(d.notifications))d.notifications.forEach(n=>{
-   if(!S.notifications.some(x=>x.id===n.id))S.notifications.push(n);});
-  S.notifications.sort((a,b)=>b.at-a.at);
-  S.notifications=S.notifications.slice(0,50);
-  if(d.leaderboard)serverBoard=d.leaderboard;
-  save();renderAll();
- }catch(e){}}
+  if(!r.ok)throw new Error(d.error||'pull failed');
+  adoptServer(d);return true;
+ }catch(e){S.syncState='offline';renderProfile();return false;}}
 window.PioneerLoopData={notify,renderLeaderboard,syncNow,state:()=>S};
-detectPiBrowser().then(()=>renderHeader());
 renderAll();
+detectPiBrowser().then(async ok=>{
+ renderHeader();
+ if(ok&&window.Pi&&!sessionStorage.getItem('ploopAutoAuthFailed')){
+  await piAuth();}
+});
 })();

@@ -23,19 +23,17 @@ if (hero && !reduced) {
   /* studio-ish lighting without HDR */
   scene.add(new THREE.AmbientLight(0xffffff, 0.55));
   const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(5, 7, 6); scene.add(key);
-  const coralLight = new THREE.PointLight(0xff4d3d, 90, 30); coralLight.position.set(-6, 3, 4); scene.add(coralLight);
-  const tealLight = new THREE.PointLight(0x00c9a7, 80, 30); tealLight.position.set(6, -3, 4); scene.add(tealLight);
-  const violetLight = new THREE.PointLight(0x8b5cf6, 90, 30); violetLight.position.set(0, 5, -4); scene.add(violetLight);
+  const coralLight = new THREE.PointLight(0xD93A2B, 26, 30); coralLight.position.set(-6, 3, 4); scene.add(coralLight);
+  const tealLight = new THREE.PointLight(0x00705F, 20, 30); tealLight.position.set(6, -3, 4); scene.add(tealLight);
+  const violetLight = new THREE.PointLight(0x5B2EB8, 22, 30); violetLight.position.set(0, 5, -4); scene.add(violetLight);
 
   const group = new THREE.Group();
   scene.add(group);
 
   /* THE LOOP — iridescent physical torus knot */
   const knotMat = new THREE.MeshPhysicalMaterial({
-    color: 0xff8a5c, metalness: 0.35, roughness: 0.12,
-    clearcoat: 1, clearcoatRoughness: 0.08,
-    iridescence: 1, iridescenceIOR: 1.6,
-    sheen: 1, sheenColor: new THREE.Color(0xec4899),
+    color: 0xD93A2B, metalness: 0.08, roughness: 0.34,
+    clearcoat: 0.35, clearcoatRoughness: 0.3, /* solid pass: no iridescence/sheen */
   });
   const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(1.55, 0.46, 220, 36, 2, 3), knotMat);
   group.add(knot);
@@ -43,13 +41,13 @@ if (hero && !reduced) {
   /* wireframe ghost shell */
   const shell = new THREE.Mesh(
     new THREE.TorusKnotGeometry(1.72, 0.52, 110, 16, 2, 3),
-    new THREE.MeshBasicMaterial({ color: 0x7c3aed, wireframe: true, transparent: true, opacity: 0.10 })
+    new THREE.MeshBasicMaterial({ color: 0x5B2EB8, wireframe: true, transparent: true, opacity: 0.06 })
   );
   group.add(shell);
 
   /* orbiting rings */
   const rings = [];
-  [[2.9, 0xffb300, 0.9], [3.35, 0x00a58f, -0.6], [3.8, 0xec4899, 0.35]].forEach(([r, c, tilt]) => {
+  [[2.9, 0xC07F10, 0.9], [3.35, 0x00705F, -0.6], [3.8, 0x5B2EB8, 0.35]].forEach(([r, c, tilt]) => {
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(r, 0.016, 10, 220),
       new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.55 })
@@ -62,7 +60,7 @@ if (hero && !reduced) {
   const COINS = 42;
   const coinMesh = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.21, 0.21, 0.055, 36),
-    new THREE.MeshPhysicalMaterial({ color: 0xffc233, metalness: 0.55, roughness: 0.28, clearcoat: 0.6, emissive: 0x9a5b00, emissiveIntensity: 0.38 }),
+    new THREE.MeshPhysicalMaterial({ color: 0xE3B34E, metalness: 0.55, roughness: 0.28, clearcoat: 0.6, emissive: 0x9a5b00, emissiveIntensity: 0.38 }),
     COINS
   );
   group.add(coinMesh);
@@ -77,7 +75,7 @@ if (hero && !reduced) {
   /* shader particle galaxy */
   const P = innerWidth<700?1200:2100;
   const pos = new Float32Array(P * 3), col = new Float32Array(P * 3), seed = new Float32Array(P);
-  const palette = [0xff4d3d, 0xffb300, 0x00a58f, 0x0284c7, 0x7c3aed, 0xec4899].map(c => new THREE.Color(c));
+  const palette = [0xD93A2B, 0xC07F10, 0x00705F, 0x00705F, 0x5B2EB8, 0x5B2EB8].map(c => new THREE.Color(c));
   for (let i = 0; i < P; i++) {
     const t = Math.random() * Math.PI * 2;
     const r = 2.2 + Math.pow(Math.random(), 0.6) * 3.4;
@@ -160,8 +158,8 @@ if (hero && !reduced) {
   addEventListener('resize', resize);
 
   const dummy = new THREE.Object3D();
-  const cCoral = new THREE.Color(0xff7a4d), cTeal = new THREE.Color(0x12c2a5),
-        cViolet = new THREE.Color(0x9a63ff), tmpC = new THREE.Color();
+  const cCoral = new THREE.Color(0xD93A2B), cTeal = new THREE.Color(0x00705F),
+        cViolet = new THREE.Color(0x5B2EB8), tmpC = new THREE.Color();
   const clock = new THREE.Clock();
   let visible = true;
   new IntersectionObserver(es => { visible = es[0].isIntersecting; }).observe(hero);
@@ -186,7 +184,7 @@ if (hero && !reduced) {
     if (hp < 0.5) tmpC.copy(cCoral).lerp(cTeal, hp * 2);
     else tmpC.copy(cTeal).lerp(cViolet, (hp - 0.5) * 2);
     knotMat.color.copy(tmpC);
-    knotMat.iridescence = 0.75 + Math.sin(t * 0.8) * 0.25;
+    
 
     rings.forEach((r, i) => {
       r.rotation.z = t * (0.14 + i * 0.07) * (i % 2 ? -1 : 1);

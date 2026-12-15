@@ -29,7 +29,9 @@ http.createServer(async(req,res)=>{
     if(req.url.startsWith('/api/loop'))    return loopHandler(apiReq,shimFor(res));
     if(req.url==='/api/health')return send(res,200,{ok:true,app:'pioneer-loop',piKeyConfigured:Boolean(KEY)});
     if(req.url.startsWith('/api/'))return send(res,404,{error:'not found'});
-    const f=path.join(__dirname,'public',req.url==='/'?'index.html':decodeURIComponent(req.url.split('?')[0]));
+    let rel=req.url==='/'?'index.html':decodeURIComponent(req.url.split('?')[0]).replace(/^\//,'');
+    if(rel&&!path.extname(rel))rel+='.html'; // cleanUrls parity with Vercel
+    const f=path.join(__dirname,'public',rel);
     if(!f.startsWith(path.join(__dirname,'public')))return send(res,403,{error:'forbidden'});
     if(fs.existsSync(f)&&fs.statSync(f).isFile()){const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.png':'image/png','.svg':'image/svg+xml'}[path.extname(f)]||'application/octet-stream';res.writeHead(200,{'Content-Type':mime});return res.end(fs.readFileSync(f));}
     res.writeHead(404);res.end('not found');

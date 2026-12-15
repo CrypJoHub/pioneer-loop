@@ -26,14 +26,15 @@ layers, with Reputation XP + staked Pi carrying through:
    Whitelist weight = XP + staked Pi, shown live in the vault.
 
 ## Design
-Bright fluid system (2026-12-13 rebuild): warm-white base, each layer owns
-a color — coral (earn) → teal (trade) → violet (rise). Advanced motion in
-vanilla JS/CSS (no CDN, Pi Browser-safe): blur-to-sharp scroll reveals,
-glass pills, typing rotator, parallax floating cards + aurora blobs,
-continuous zoom/pan (ken-burns) hero, morphing pills, animated counters,
-scrollspy nav, marquee, card tilt, pi-particle confetti on payouts.
-Reduced-motion respected. Previous ledger design kept at
-index-ledger-backup.html.
+Iconly system (2026-12-15, promoted from mock to main): light-grey ground,
+huge white rounded cards, orange pill CTAs, dark dashboard/vault cards,
+bottom dock navigation (Home / Earn / Trade / Rise / Profile), main-site
+liquid-glass header with Tri-Arc logo + Sign in with Pi, live Pi price
+ticker, WebGL aurora + iridescent loop hero, physics coin vault, generative
+Pioneer current, award-level motion (3D tilt, magnetic buttons, scroll
+choreography). Five pages: index / earn / trade / rise / profile, shared
+app.js wiring real Pi testnet flows. Browse freely signed-out; main
+features prompt Pi sign-in; no demo balances. Reduced-motion respected.
 
 ## Pi integration
 - Pi SDK (`sdk.minepi.com/pi-sdk.js`): `Pi.authenticate(['username','payments'])`,
@@ -41,8 +42,11 @@ index-ledger-backup.html.
 - Server (`server.js`, zero-dependency Node): `/api/payments/approve`,
   `/api/payments/complete`, `/api/payments/a2u`, `/api/me` against
   `api.minepi.com/v2`. Set `PI_API_KEY` from the Pi Developer Portal.
-- Outside Pi Browser the app runs in demo mode (simulated payments) so judges
-  can click through the full journey.
+- Live Pi testnet only (`sandbox:true`): the whole app sits behind a Pi
+  Pi sign-in (verified server-side via `/api/me`) required only to use
+  main features (earn/stake/escrow/claim); browsing is open. No demo
+  mode, no demo balances — outside Pi Browser features prompt to open
+  the app there to sign in.
 
 ## Run
 ```
@@ -53,9 +57,9 @@ the Pi Developer Portal, flip `sandbox:false` in `public/index.html` after
 mainnet approval.
 
 ## Status
-Working front-end journey with local state; payments wired to Pi SDK +
-server stubs. Next: real task/gig/campaign data layer, app wallet for A2U
-payouts, notification hooks.
+Browse-open, sign-in-to-use live testnet journey; U2A payments (stake/escrow) wired to
+Pi SDK + server approval/completion. Task payouts create the A2U payment
+but balance credits only on app-wallet settlement (signing step pending).
 
 ## Design (award build, 2026-12-13)
 Bright fluid system, no restraint: preloader π ring, custom cursor, floating glass nav with sliding pill,
@@ -117,5 +121,22 @@ escrow hire, zero overflow desktop+mobile.
 Framework preset: Other. Root directory: repo root. `vercel.json` sets
 output directory `public/`; Pi Platform API runs as serverless functions
 in `api/` (`/api/health`, `/api/me`, `/api/payments/approve|complete|a2u`).
-Optional env var `PI_API_KEY` (Pi Developer Portal) — app runs in demo
-mode without it. `shots/` and backup HTML are git/vercel-ignored.
+Env var `PI_API_KEY` (Pi Developer Portal) — required for live testnet
+payments; sign-in verification uses the user's Pi access token. `shots/` and backup HTML are git/vercel-ignored.
+
+## Data layer (2026-12-14)
+- **Persistence:** profile/tasks/notifications in localStorage, synced to
+  `POST /api/loop` (profile sync, community tasks, notifications,
+  leaderboard). Server store is durable with Vercel KV / Upstash env
+  (`KV_REST_API_URL`/`KV_REST_API_TOKEN`); local `node server.js` persists
+  to `data/loop-db.json` (gitignored).
+- **Task creation:** Layer 1 "Post a task for Pioneers" form — title, type,
+  language, π reward, XP, question, 2–4 options; publishes into the grid,
+  playable through the same consensus flow, synced to the server.
+- **Leaderboard:** whitelist weight (XP + staked π × 50), real signed-in
+  Pioneers only (no seeded/demo rows), your row highlighted.
+- **Notifications:** header bell + unread badge + glass drawer; payouts,
+  escrow, quests, whitelist, stake and auth events land there, persisted
+  locally and server-side, mark-read on open.
+- **Realistic phone:** titanium bezel, side buttons, Dynamic Island camera,
+  glass reflections, home indicator, layered shadows (`public/phone.css`).

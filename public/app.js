@@ -404,12 +404,11 @@ function renderHeader(){
    if(cta){cta.innerHTML='<span class="plus">+</span> Sign in with Pi';cta.onclick=()=>requireAuth('Pioneer Loop');}}}
 
  const top=document.querySelector('#home .topicons');
- if(top&&!top.dataset.highlights){top.dataset.highlights='1';
-  const news=[];
-  if(S.customTasks&&S.customTasks.length)news.push(['earn.html','New task in Earn']);
-  news.push(['earn.html','New tasks in Earn'],['rise.html','New opportunity in Rise'],['trade.html','New gigs in Trade']);
-  top.innerHTML=news.slice(0,3).map(n=>'<a href="'+n[0]+'" style="display:inline-block;background:#fff4ee;color:#c2410c;border:1px solid #ffd9c7;border-radius:999px;padding:8px 12px;margin:2px;font-size:12px;font-weight:700;text-decoration:none">'+n[1]+'</a>').join('');
-  top.style.cssText='display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:70%';}
+ if(top){const news=[];
+  if(S.customTasks&&S.customTasks.length)news.push(['earn.html',"There's a new task in Earn"]);
+  news.push(['earn.html',"There's a new task in Earn"],['rise.html',"There's a new opportunity in Rise"],['trade.html',"There's a new gig in Trade"]);
+  top.innerHTML=news.slice(0,3).map(n=>'<a href="'+n[0]+'" style="display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:9px 12px;margin:6px 0;color:#fff;font-size:13px;font-weight:600;text-decoration:none"><span style="width:8px;height:8px;border-radius:50%;background:#fa541a;flex:none"></span>'+n[1]+'</a>').join('');
+  top.style.cssText='display:block;max-width:100%';}
  renderBell();}
 function renderAll(){renderHeader();renderTasks();renderGigs();renderEscrow();
  renderQuests();renderProjects();renderLeaderboard();renderProfile();renderActivity();}

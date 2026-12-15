@@ -375,10 +375,16 @@ function renderProfile(){
 function renderHeader(){
  const who=$('who'),btn=$('authBtn');
  if(who)who.textContent=isSignedIn()?'signed in as @'+authUser+' · Pi testnet':'browse freely · Pi testnet';
- if(btn){btn.textContent=isSignedIn()?'Sign out · @'+authUser:'Sign in with Pi';
+ if(btn){btn.textContent=isSignedIn()?'@'+authUser+' ▾':'Sign in with Pi';
   btn.disabled=false;btn.removeAttribute('data-toast');
-  btn.onclick=()=>{if(isSignedIn()){authUser=null;authUid=null;accessToken=null;walletAddress=null;walletBal=null;localStorage.removeItem('ploopAuth');S=blankState();renderAll();toast('Signed out');}
-   else piAuth();};}
+  btn.onclick=()=>{if(!isSignedIn()){piAuth();return;}
+   let m=document.getElementById('userMenu');
+   if(m){m.remove();return;}
+   m=document.createElement('div');m.id='userMenu';
+   m.style.cssText='position:absolute;top:calc(100% + 8px);right:0;background:#fff;color:#111;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.18);padding:8px;z-index:999;min-width:170px';
+   m.innerHTML='<div style="padding:8px 12px;font-weight:700">@'+esc(authUser)+'</div><button type="button" id="signOutBtn" style="display:block;width:100%;text-align:left;background:#fff1ec;color:#c2410c;border:0;border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;cursor:pointer">Sign out</button>';
+   btn.parentElement.style.position='relative';btn.parentElement.appendChild(m);
+   document.getElementById('signOutBtn').onclick=()=>{m.remove();authUser=null;authUid=null;accessToken=null;walletAddress=null;walletBal=null;localStorage.removeItem('ploopAuth');S=blankState();renderAll();toast('Signed out');};};}
  document.querySelectorAll('[data-stake-btn]').forEach(b=>{
   b.textContent=isSignedIn()?'Stake π':'Sign in to stake π';});
  document.querySelectorAll('[data-staked]').forEach(e=>{

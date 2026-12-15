@@ -99,7 +99,8 @@ function toggleNotifs(){let p=$('notifPanel');
    body:JSON.stringify({action:'readNotifications'})}).catch(()=>{});},900);}
 /* ---------- Pi auth (real, server-verified) ---------- */
 let piBrowser=/pibrowser|pi-browser/i.test(navigator.userAgent||'');
-let authUser=null,authUid=null,accessToken=null;
+let authUser=null,authUid=null,accessToken=null,walletAddress=null,walletBal=null;
+async function fetchWalletBal(){if(!walletAddress)return;try{const r=await fetch('https://api.testnet.minepi.com/accounts/'+walletAddress);const d=await r.json();const b=(d.balances||[]).find(x=>x.asset_type==='native');if(b){walletBal=parseFloat(b.balance);renderProfile();}}catch(e){}}
 const isSignedIn=()=>Boolean(authUser&&accessToken);
 const authHeaders=()=>({'Content-Type':'application/json',
  ...(accessToken?{Authorization:'Bearer '+accessToken}:{})});
@@ -139,14 +140,14 @@ async function piAuthInner(){
   return false;}
  try{toast('Waiting for Pi sign-in…');
   await initPi();
-  const a=await Promise.race([Pi.authenticate(['username','payments'],p=>{window.__ploopIncomplete=p;}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Pi did not respond — check the app URL in Pi Developer Portal matches this domain, then retry')),45000))]);
+  const a=await Promise.race([Pi.authenticate(['username','payments','wallet_address'],p=>{window.__ploopIncomplete=p;}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Pi did not respond — check the app URL in Pi Developer Portal matches this domain, then retry')),45000))]);
   const vr=await fetch(apiUrl('/api/me'),{method:'POST',
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({accessToken:a.accessToken})});
   const rawMe=await vr.json().catch(()=>({}));const me=rawMe.user||rawMe;
   if(!vr.ok||!me.username||me.username!==a.user.username)
    throw new Error('server verification failed ('+vr.status+'): '+((rawMe&&rawMe.error)||'username mismatch'));
-  authUser=me.username;authUid=me.uid||a.user.uid;accessToken=a.accessToken;try{sessionStorage.setItem('ploopAuth',JSON.stringify({u:authUser,uid:authUid,t:accessToken}))}catch(e){}
+  authUser=me.username;authUid=me.uid||a.user.uid;accessToken=a.accessToken;walletAddress=(a.user&&a.user.wallet_address)||me.wallet_address||null;fetchWalletBal();try{localStorage.setItem('ploopAuth',JSON.stringify({u:authUser,uid:authUid,t:accessToken,w:walletAddress}))}catch(e){}
   loadUserState(authUser,authUid);S.syncState='syncing';save();
   const inc=window.__ploopIncomplete;
   if(inc&&inc.identifier&&inc.transaction&&inc.transaction.txid){
@@ -159,7 +160,7 @@ async function piAuthInner(){
   renderAll();await pull();await syncNow();
   dispatchEvent(new CustomEvent('ploop-auth',{detail:{user:authUser}}));
   return true;
- }catch(e){authUser=null;authUid=null;accessToken=null;try{sessionStorage.removeItem('ploopAuth')}catch(_){}S=blankState();
+ }catch(e){authUser=null;authUid=null;accessToken=null;try{localStorage.removeItem('ploopAuth')}catch(_){}S=blankState();
   sessionStorage.setItem('ploopAutoAuthFailed','1');toast('Sign-in failed: '+((e&&e.message)||e||'unknown Pi error'));log('Pi sign-in error: '+((e&&e.message)||e));
   renderAll();return false;}}
 function piPay(amount,memo,meta){return new Promise((res,rej)=>{
@@ -345,12 +346,12 @@ function renderProfile(){
  const set=(id,v)=>{const e=$(id);if(e)e.textContent=v;};
  computeStreak();
  const signed=isSignedIn();
- set('profBal',S.bal.toFixed(2)+' π');set('profRep',S.rep+' XP');
+ set('profBal',(walletBal!=null?walletBal:S.bal).toFixed(2)+' π');set('profRep',S.rep+' XP');
  set('profTier',tier());
  set('profStreak',signed?(S.streakN+' day'+(S.streakN===1?'':'s')):'0 days');
- set('profOrb',S.bal.toFixed(2)+' π');set('profXpBig',S.rep+' XP');
+ set('profOrb',(walletBal!=null?walletBal:S.bal).toFixed(2)+' π');set('profXpBig',S.rep+' XP');
  set('profGreet',signed?'Good day, @'+authUser:'Good day, Pioneer');
- set('phoneBal',S.bal.toFixed(2));set('phoneTier',tier());
+ set('phoneBal',(walletBal!=null?walletBal:S.bal).toFixed(2));set('phoneTier',tier());
  const phoneGreet=document.querySelector('.phone h4');
  if(phoneGreet)phoneGreet.textContent=signed?'Good day, @'+authUser:'Good day, Pioneer';
  const phoneStreak=document.querySelector('.phone .streak');
@@ -498,11 +499,11 @@ renderAll();
 detectPiBrowser().then(async ok=>{
  renderHeader();
  /* Restore session across pages without Pi.authenticate (tap-only). */
- try{const saved=JSON.parse(sessionStorage.getItem('ploopAuth')||'null');
-  if(saved&&saved.t&&saved.u){accessToken=saved.t;authUser=saved.u;authUid=saved.uid;
+ try{const saved=JSON.parse(localStorage.getItem('ploopAuth')||'null');
+  if(saved&&saved.t&&saved.u){accessToken=saved.t;authUser=saved.u;authUid=saved.uid;walletAddress=saved.w||null;fetchWalletBal();
    const vr=await fetch(apiUrl('/api/me'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken})});
    const raw=await vr.json().catch(()=>({}));const me=raw.user||raw;
    if(vr.ok&&me.username===saved.u){authUid=me.uid||saved.uid;loadUserState(authUser,authUid);renderAll();await pull();}
-   else{authUser=null;authUid=null;accessToken=null;sessionStorage.removeItem('ploopAuth');renderAll();}}}catch(e){}
+   else{authUser=null;authUid=null;accessToken=null;localStorage.removeItem('ploopAuth');renderAll();}}}catch(e){}
 });
 })();

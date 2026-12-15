@@ -64,7 +64,8 @@ function log(m,type,meta){
  return event;}
 function renderActivity(){const el=$('activityLog')||document.querySelector('#activity .activity');if(!el)return;
  if(!isSignedIn()){el.innerHTML='<span class="when">[signed out]</span> Sign in with Pi to see your tracked activity.';return;}
- el.innerHTML=S.activity.length?S.activity.map(a=>{
+ const acts=S.activity.filter(a=>['task','stake','escrow-locked','escrow-released','escrow-disputed','whitelist','quest','payout','payout-pending','task-published','claim'].includes(a.type));
+ el.innerHTML=acts.length?acts.map(a=>{
   const when=new Date(a.at||Date.now()).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
   return `<div><span class="when">[${esc(when)}]</span> ${esc(a.message)}</div>`;}).join('')
  :'<span class="when">[ready]</span> No activity yet. Complete a task to start your loop.';}

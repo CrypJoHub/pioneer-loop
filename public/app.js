@@ -146,7 +146,7 @@ async function piAuthInner(){
   const rawMe=await vr.json().catch(()=>({}));const me=rawMe.user||rawMe;
   if(!vr.ok||!me.username||me.username!==a.user.username)
    throw new Error('server verification failed ('+vr.status+'): '+((rawMe&&rawMe.error)||'username mismatch'));
-  authUser=me.username;authUid=me.uid||a.user.uid;accessToken=a.accessToken;
+  authUser=me.username;authUid=me.uid||a.user.uid;accessToken=a.accessToken;try{sessionStorage.setItem('ploopAuth',JSON.stringify({u:authUser,uid:authUid,t:accessToken}))}catch(e){}
   loadUserState(authUser,authUid);S.syncState='syncing';save();
   const inc=window.__ploopIncomplete;
   if(inc&&inc.identifier&&inc.transaction&&inc.transaction.txid){
@@ -159,7 +159,7 @@ async function piAuthInner(){
   renderAll();await pull();await syncNow();
   dispatchEvent(new CustomEvent('ploop-auth',{detail:{user:authUser}}));
   return true;
- }catch(e){authUser=null;authUid=null;accessToken=null;S=blankState();
+ }catch(e){authUser=null;authUid=null;accessToken=null;try{sessionStorage.removeItem('ploopAuth')}catch(_){}S=blankState();
   sessionStorage.setItem('ploopAutoAuthFailed','1');toast('Sign-in failed: '+((e&&e.message)||e||'unknown Pi error'));log('Pi sign-in error: '+((e&&e.message)||e));
   renderAll();return false;}}
 function piPay(amount,memo,meta){return new Promise((res,rej)=>{
@@ -491,6 +491,12 @@ window.PioneerLoopData={notify,renderLeaderboard,syncNow,state:()=>S};
 renderAll();
 detectPiBrowser().then(async ok=>{
  renderHeader();
- /* No auto-auth: Pi.authenticate needs a user tap or Pi Browser can hang silently. */
+ /* Restore session across pages without Pi.authenticate (tap-only). */
+ try{const saved=JSON.parse(sessionStorage.getItem('ploopAuth')||'null');
+  if(saved&&saved.t&&saved.u){accessToken=saved.t;authUser=saved.u;authUid=saved.uid;
+   const vr=await fetch(apiUrl('/api/me'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({accessToken})});
+   const raw=await vr.json().catch(()=>({}));const me=raw.user||raw;
+   if(vr.ok&&me.username===saved.u){authUid=me.uid||saved.uid;loadUserState(authUser,authUid);renderAll();await pull();}
+   else{authUser=null;authUid=null;accessToken=null;sessionStorage.removeItem('ploopAuth');renderAll();}}}catch(e){}
 });
 })();

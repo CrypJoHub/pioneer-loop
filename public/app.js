@@ -402,6 +402,14 @@ function renderHeader(){
    if(cta){cta.innerHTML='Go to Earn →';cta.onclick=()=>location.href='earn.html';}}
   else{if(h)h.textContent='No loop yet';if(sub)sub.innerHTML='Earn, trade and rise on Pi testnet<br>by signing in below';
    if(cta){cta.innerHTML='<span class="plus">+</span> Sign in with Pi';cta.onclick=()=>requireAuth('Pioneer Loop');}}}
+
+ const top=document.querySelector('#home .topicons');
+ if(top&&!top.dataset.highlights){top.dataset.highlights='1';
+  const news=[];
+  if(S.customTasks&&S.customTasks.length)news.push(['earn.html','New task in Earn']);
+  news.push(['earn.html','New tasks in Earn'],['rise.html','New opportunity in Rise'],['trade.html','New gigs in Trade']);
+  top.innerHTML=news.slice(0,3).map(n=>'<a href="'+n[0]+'" style="display:inline-block;background:#fff4ee;color:#c2410c;border:1px solid #ffd9c7;border-radius:999px;padding:8px 12px;margin:2px;font-size:12px;font-weight:700;text-decoration:none">'+n[1]+'</a>').join('');
+  top.style.cssText='display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;max-width:70%';}
  renderBell();}
 function renderAll(){renderHeader();renderTasks();renderGigs();renderEscrow();
  renderQuests();renderProjects();renderLeaderboard();renderProfile();renderActivity();}

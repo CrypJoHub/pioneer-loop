@@ -10,7 +10,8 @@ async function verifyPiUser(req) {
     const r = await fetch('https://api.minepi.com/v2/me',
       { headers: { Authorization: 'Bearer ' + token } });
     if (!r.ok) return null;
-    const me = await r.json().catch(() => null);
+    const d = await r.json().catch(() => null);
+    const me = d && (d.user || d);
     return me && me.username ? me : null;
   } catch (e) { return null; }
 }

@@ -538,8 +538,21 @@ async function pull(){
   if(!r.ok)throw new Error(d.error||'pull failed');
   adoptServer(d);return true;
  }catch(e){S.syncState='offline';renderProfile();return false;}}
-window.PioneerLoopData={notify,renderLeaderboard,syncNow,state:()=>S};
+/* Signed-out browsing still sees the live catalogue: community tasks and
+   leaderboard are public read-only; using them still prompts sign-in.
+   This also lets the home "new task" notification fire signed-out. */
+async function pullPublic(){
+ try{const r=await fetch(apiUrl('/api/loop?public=1'));
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||!Array.isArray(d.tasks))return false;
+  const serverIds=new Set(d.tasks.map(t=>t.id));
+  S.customTasks=[...d.tasks,...S.customTasks.filter(t=>!serverIds.has(t.id))].slice(-100);
+  if(Array.isArray(d.leaderboard))serverBoard=d.leaderboard;
+  renderAll();return true;
+ }catch(e){return false;}}
+window.PioneerLoopData={notify,renderLeaderboard,syncNow,pullPublic,state:()=>S};
 renderAll();
+pullPublic();
 detectPiBrowser().then(async ok=>{
  renderHeader();
  /* Restore session across pages without Pi.authenticate (tap-only). */

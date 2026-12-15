@@ -233,6 +233,16 @@ backdrop-filter:blur(14px);animation:toastIn .6s var(--spring) both;border-left:
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}html{scroll-behavior:auto}.reveal,.reveal-l{opacity:1;transform:none;filter:none}.hero h1 .line>span{transform:none;filter:none}#loader{display:none}}
 
 /* browse freely; main features require Pi sign-in (see requireAuth) */
+
+.pi-ticker{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:#fff;border:1px solid #CFC5AC;border-radius:999px;padding:9px 16px;font-family:var(--mono);font-size:13.5px;color:var(--ink);box-shadow:0 1px 0 rgba(27,23,38,.06),0 10px 24px -18px rgba(27,23,38,.45)}
+.pi-ticker .pt-dot{width:8px;height:8px;border-radius:50%;background:#B9AE93}
+.pi-ticker.live .pt-dot{background:#00705F;animation:ptPulse 2s infinite}
+@keyframes ptPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.pi-ticker .pt-pi{color:#C07F10;font-weight:900}
+.pi-ticker .pt-price{font-weight:900}
+.pi-ticker .pt-chg.up{color:#00705F}.pi-ticker .pt-chg.down{color:#D93A2B}
+.pi-ticker .pt-time{color:var(--ink2);font-size:12px}
+@media(max-width:640px){.pi-ticker{font-size:12.5px;padding:8px 13px;flex-wrap:wrap}}
 </style><link rel="stylesheet" href="max.css"><link rel="stylesheet" href="smooth.css"><link rel="stylesheet" href="responsive.css"><link rel="stylesheet" href="loop-data.css"><link rel="stylesheet" href="phone.css"><link rel="stylesheet" href="liquid-glass.css"><link rel="stylesheet" href="solid.css"></head><body>
 <div id="loader"><div><div class="ring">
 <svg viewBox="0 0 120 120"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
@@ -253,6 +263,7 @@ backdrop-filter:blur(14px);animation:toastIn .6s var(--spring) both;border-left:
 <div class="hero-grid">
 <div id="heroCopy">
 <span class="kicker"><span class="dot"></span>Pi Next Hackathon 2026 · one journey, three layers</span>
+<div><span class="pi-ticker" id="piTicker" title="Live PI market price (mainnet reference) — Pioneer Loop runs on Pi testnet"><span class="pt-dot"></span><span class="pt-pi">π PI</span><span class="pt-price">loading…</span><span class="pt-chg"></span><span class="pt-time"></span></span></div>
 <h1><span class="line"><span class="c-coral">Earn.</span></span>
 <span class="line"><span class="outline">Trade.</span></span>
 <span class="line"><span class="c-violet">Rise.</span></span></h1>
@@ -739,4 +750,28 @@ render();log('Pioneer Loop ready. Layer 1: daily tasks earn Pi + XP.');
 <script type="module" src="max-three.js"></script>
 <script src="smooth.js"></script>
 <script src="loop-data.js"></script>
+
+<script>
+/* Pi current price ticker — live market reference (mainnet PI), refreshes every 60s */
+(function(){
+ var el=document.getElementById('piTicker'); if(!el) return;
+ var priceEl=el.querySelector('.pt-price'), chgEl=el.querySelector('.pt-chg'), timeEl=el.querySelector('.pt-time');
+ function fmt(p){return '$'+(p>=1?p.toFixed(3):p.toFixed(4));}
+ function show(p,c,src){priceEl.textContent=fmt(p);
+   if(isFinite(c)){chgEl.textContent=(c>=0?'\u25B2 ':'\u25BC ')+Math.abs(c).toFixed(2)+'% 24h';chgEl.className='pt-chg '+(c>=0?'up':'down');}
+   timeEl.textContent='\u00B7 '+src+' \u00B7 '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+   el.classList.add('live');}
+ function fail(){ if(!el.classList.contains('live')){priceEl.textContent='price unavailable';chgEl.textContent='';timeEl.textContent='\u00B7 retrying';} }
+ async function load(){
+  try{var r=await fetch('https://www.okx.com/api/v5/market/ticker?instId=PI-USDT');var j=await r.json();var d=j.data&&j.data[0];
+   if(d&&+d.last>0){show(+d.last,(+d.last/+d.open24h-1)*100,'OKX');return;}}catch(e){}
+  try{var r2=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=pi-network&vs_currencies=usd&include_24hr_change=true');var j2=await r2.json();var d2=j2['pi-network'];
+   if(d2&&d2.usd>0){show(d2.usd,d2.usd_24h_change,'CoinGecko');return;}}catch(e){}
+  try{var r3=await fetch('https://api.gateio.ws/api/v4/spot/tickers?currency_pair=PI_USDT');var j3=await r3.json();var d3=j3&&j3[0];
+   if(d3&&+d3.last>0){show(+d3.last,+d3.change_percentage,'Gate');return;}}catch(e){}
+  fail();
+ }
+ load(); setInterval(load,60000);
+})();
+</script>
 </body></html>

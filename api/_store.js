@@ -10,6 +10,8 @@ const seed = () => ({
   profiles: {}, // real signed-in Pioneers only — no seeded demo balances
   tasks: [],
   notifications: {},
+  payments: {}, // completed Pi testnet payments by username
+  payouts: {},  // app-to-user payout records by username
 });
 
 let mem = globalThis.__ploopDb || (globalThis.__ploopDb = seed());

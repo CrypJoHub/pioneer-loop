@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150">
+  <rect width="150" height="150" rx="34" fill="#fffdf7"/>
+  <g fill="none" stroke-width="17" stroke-linecap="round">
+    <path d="M42 38a48 48 0 0 1 58-8" stroke="#ff5a47"/>
+    <path d="M112 52a48 48 0 0 1-18 60" stroke="#00b8a9"/>
+    <path d="M78 122a48 48 0 0 1-48-58" stroke="#7c3aed"/>
+  </g>
+  <circle cx="106" cy="28" r="9" fill="#ffb020"/>
+  <circle cx="100" cy="118" r="9" fill="#ff4fa3"/>
+  <circle cx="28" cy="58" r="9" fill="#38bdf8"/>
+  <text x="75" y="94" text-anchor="middle" font-family="system-ui,sans-serif" font-size="54" font-weight="850" fill="#171321">π</text>
+</svg>

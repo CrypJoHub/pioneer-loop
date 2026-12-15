@@ -135,6 +135,16 @@ function applySync(db,user,s){
 module.exports=async(req,res)=>{
  try{
   if(cors(req,res))return;
+  /* Public read-only catalogue for signed-out browsing: community tasks
+     and leaderboard only — no profile, notifications or activity. */
+  const isPublic=req.method==='GET'&&
+   ((req.query&&String(req.query.public)==='1')||
+    /[?&]public=1(?:&|$)/.test(String(req.url||'')));
+  if(isPublic){
+   const db=await load();db.tasks=db.tasks||[];db.profiles=db.profiles||{};
+   return res.status(200).json({ok:true,public:true,durable:durable(),
+    tasks:db.tasks.slice(-50),leaderboard:leaderboard(db)});
+  }
   const me=await verifyPiUser(req);
   if(!me)return unauthorized(res);
   const db=await load();const user=clean(me.username,40);

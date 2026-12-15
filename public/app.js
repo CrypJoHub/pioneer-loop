@@ -404,11 +404,39 @@ function renderHeader(){
    if(cta){cta.innerHTML='<span class="plus">+</span> Sign in with Pi';cta.onclick=()=>requireAuth('Pioneer Loop');}}}
 
  const top=document.querySelector('#home .topicons');
- if(top){const seen=Number(localStorage.getItem('ploopSeenTasks')||0);
-  const fresh=(S.customTasks||[]).slice(seen);
-  if(!fresh.length){top.innerHTML='';top.style.display='none';}
-  else{top.style.display='block';top.style.maxWidth='100%';
-   top.innerHTML=fresh.slice(0,3).map(t=>'<a href="earn.html" onclick="localStorage.setItem(\'ploopSeenTasks\','+(S.customTasks.length)+')" style="display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:9px 12px;margin:6px 0;color:#fff;font-size:13px;font-weight:600;text-decoration:none"><span style="width:8px;height:8px;border-radius:50%;background:#fa541a;flex:none"></span>There\'s a new task in Earn</a>').join('');}}
+ if(top){top.innerHTML='';top.style.display='none';
+  let box=document.getElementById('newSectionNotifs');
+  if(!box){box=document.createElement('div');box.id='newSectionNotifs';
+   const row=document.querySelector('#home .toprow');
+   if(row&&row.parentNode)row.parentNode.insertBefore(box,row.nextSibling);
+   else if(top.parentNode)top.parentNode.appendChild(box);}
+  const earnIds=TASKS.map(x=>x.id),tradeIds=GIGS.map(x=>x.id),
+   riseIds=[...PROJECTS,...QUESTS].map(x=>x.id);
+  let seen=null;
+  try{seen=JSON.parse(localStorage.getItem('ploopSeenSectionsV1')||'null');}catch(e){}
+  if(!seen||typeof seen!=='object'){
+   /* First visit: everything already published is baseline, not "new". */
+   seen={since:Date.now(),earn:earnIds,trade:tradeIds,rise:riseIds};
+   try{localStorage.setItem('ploopSeenSectionsV1',JSON.stringify(seen));}catch(e){}}
+  seen.earn=Array.isArray(seen.earn)?seen.earn:earnIds;
+  seen.trade=Array.isArray(seen.trade)?seen.trade:tradeIds;
+  seen.rise=Array.isArray(seen.rise)?seen.rise:riseIds;
+  seen.since=Number(seen.since)||Date.now();
+  const freshEarn=TASKS.some(x=>!seen.earn.includes(x.id))||
+   (S.customTasks||[]).some(t=>Number(t.at)>seen.since&&t.by!==authUser);
+  const freshTrade=GIGS.some(x=>!seen.trade.includes(x.id));
+  const freshRise=[...PROJECTS,...QUESTS].some(x=>!seen.rise.includes(x.id));
+  const rows=[];
+  if(freshEarn)rows.push({section:'earn',href:'earn.html',label:"There's a new task in Earn"});
+  if(freshTrade)rows.push({section:'trade',href:'trade.html',label:"There's a new job in Trade"});
+  if(freshRise)rows.push({section:'rise',href:'rise.html',label:"There's a new opportunity in Rise"});
+  box.style.cssText=rows.length?'display:block;margin:14px 0 2px':'display:none';
+  box.innerHTML=rows.map(r=>'<a href="'+r.href+'" data-new-section="'+r.section+'" style="display:flex;gap:9px;align-items:center;background:#fff4ee;border:1px solid #ffd9c7;border-radius:14px;padding:10px 13px;margin:6px 0;color:#17130e;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 6px 16px rgba(250,84,26,.08)"><span style="width:8px;height:8px;border-radius:50%;background:#fa541a;flex:none"></span>'+r.label+'</a>').join('');
+  box.querySelectorAll('[data-new-section]').forEach(a=>{a.onclick=()=>{
+   if(a.dataset.newSection==='earn'){seen.earn=earnIds;seen.since=Date.now();}
+   if(a.dataset.newSection==='trade')seen.trade=tradeIds;
+   if(a.dataset.newSection==='rise')seen.rise=riseIds;
+   try{localStorage.setItem('ploopSeenSectionsV1',JSON.stringify(seen));}catch(e){}};});}
  renderBell();}
 function renderAll(){renderHeader();renderTasks();renderGigs();renderEscrow();
  renderQuests();renderProjects();renderLeaderboard();renderProfile();renderActivity();}

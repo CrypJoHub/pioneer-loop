@@ -111,9 +111,18 @@ function requireAuth(action){
   b.focus({preventScroll:true});}
  if(piBrowser)piAuth();
  return false;}
+let piInitPromise=null;
+function initPi(){
+ if(!window.Pi)return Promise.reject(new Error('Pi SDK did not load'));
+ if(!piInitPromise){
+  const sandbox=/^(localhost|127\.0\.0\.1|sandbox\.minepi\.com)$/.test(location.hostname);
+  piInitPromise=Promise.resolve(Pi.init({version:'2.0',sandbox}));
+ }
+ return piInitPromise;}
 async function detectPiBrowser(){
  if(piBrowser)return true;
- try{if(window.Pi&&Pi.getPiHostAppInfo){
+ try{await initPi();
+  if(window.Pi&&Pi.getPiHostAppInfo){
   const info=await Promise.race([Pi.getPiHostAppInfo(),
    new Promise(r=>setTimeout(()=>r(null),2500))]);
   if(info&&info.hostApp==='pi-browser')piBrowser=true;}}catch(e){}
@@ -125,14 +134,14 @@ async function piAuth(){
   log('Pi Browser not detected — open Pioneer Loop in Pi Browser to sign in. Demo mode is disabled.');
   return false;}
  try{toast('Waiting for Pi sign-in…');
-  await Pi.init({version:'2.0',sandbox:true});
+  await initPi();
   const a=await Pi.authenticate(['username','payments'],p=>{window.__ploopIncomplete=p;});
   const vr=await fetch(apiUrl('/api/me'),{method:'POST',
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({accessToken:a.accessToken})});
-  const me=await vr.json().catch(()=>({}));
+  const rawMe=await vr.json().catch(()=>({}));const me=rawMe.user||rawMe;
   if(!vr.ok||!me.username||me.username!==a.user.username)
-   throw new Error('server could not verify Pi sign-in');
+   throw new Error('server verification failed ('+vr.status+'): '+((rawMe&&rawMe.error)||'username mismatch'));
   authUser=me.username;authUid=me.uid||a.user.uid;accessToken=a.accessToken;
   loadUserState(authUser,authUid);S.syncState='syncing';save();
   const inc=window.__ploopIncomplete;
@@ -147,7 +156,7 @@ async function piAuth(){
   dispatchEvent(new CustomEvent('ploop-auth',{detail:{user:authUser}}));
   return true;
  }catch(e){authUser=null;authUid=null;accessToken=null;S=blankState();
-  sessionStorage.setItem('ploopAutoAuthFailed','1');toast('Sign-in failed — try again');
+  sessionStorage.setItem('ploopAutoAuthFailed','1');toast('Sign-in failed: '+((e&&e.message)||e||'unknown Pi error'));log('Pi sign-in error: '+((e&&e.message)||e));
   renderAll();return false;}}
 function piPay(amount,memo,meta){return new Promise((res,rej)=>{
  if(!isSignedIn()||!piBrowser)

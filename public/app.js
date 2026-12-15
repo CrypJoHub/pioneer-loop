@@ -1,3 +1,4 @@
+(function(){const st=document.createElement('style');st.textContent='#work{margin-top:18px}#work .opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #e7e2da;border-radius:18px;padding:16px 18px;margin:10px 0;font:inherit;font-weight:600;color:#17130e;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.05)}#work .opt.sel{border-color:#fa541a;background:#fff4ee;box-shadow:0 10px 24px rgba(250,84,26,.16)}#work .stakerow{margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}';document.head.appendChild(st);})();
 /* Pioneer Loop main app — Iconly UI, real Pi testnet flows.
    Browse freely signed-out; main features prompt Pi sign-in. No demo. */
 (function(){

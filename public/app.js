@@ -127,15 +127,19 @@ async function detectPiBrowser(){
    new Promise(r=>setTimeout(()=>r(null),2500))]);
   if(info&&info.hostApp==='pi-browser')piBrowser=true;}}catch(e){}
  return piBrowser;}
+let piAuthBusy=false;
 async function piAuth(){
  if(isSignedIn())return true;
+ if(piAuthBusy)return false; piAuthBusy=true;
+ try{return await piAuthInner();}finally{piAuthBusy=false;}}
+async function piAuthInner(){
  if(!await detectPiBrowser()||!window.Pi){
   toast('Open in Pi Browser to sign in');
   log('Pi Browser not detected — open Pioneer Loop in Pi Browser to sign in. Demo mode is disabled.');
   return false;}
  try{toast('Waiting for Pi sign-in…');
   await initPi();
-  const a=await Pi.authenticate(['username','payments'],p=>{window.__ploopIncomplete=p;});
+  const a=await Promise.race([Pi.authenticate(['username','payments'],p=>{window.__ploopIncomplete=p;}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('Pi did not respond — check the app URL in Pi Developer Portal matches this domain, then retry')),45000))]);
   const vr=await fetch(apiUrl('/api/me'),{method:'POST',
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({accessToken:a.accessToken})});
@@ -487,7 +491,6 @@ window.PioneerLoopData={notify,renderLeaderboard,syncNow,state:()=>S};
 renderAll();
 detectPiBrowser().then(async ok=>{
  renderHeader();
- if(ok&&window.Pi&&!sessionStorage.getItem('ploopAutoAuthFailed')){
-  await piAuth();}
+ /* No auto-auth: Pi.authenticate needs a user tap or Pi Browser can hang silently. */
 });
 })();

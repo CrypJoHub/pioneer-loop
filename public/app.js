@@ -404,11 +404,11 @@ function renderHeader(){
    if(cta){cta.innerHTML='<span class="plus">+</span> Sign in with Pi';cta.onclick=()=>requireAuth('Pioneer Loop');}}}
 
  const top=document.querySelector('#home .topicons');
- if(top){const news=[];
-  if(S.customTasks&&S.customTasks.length)news.push(['earn.html',"There's a new task in Earn"]);
-  news.push(['earn.html',"There's a new task in Earn"],['rise.html',"There's a new opportunity in Rise"],['trade.html',"There's a new gig in Trade"]);
-  top.innerHTML=news.slice(0,3).map(n=>'<a href="'+n[0]+'" style="display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:9px 12px;margin:6px 0;color:#fff;font-size:13px;font-weight:600;text-decoration:none"><span style="width:8px;height:8px;border-radius:50%;background:#fa541a;flex:none"></span>'+n[1]+'</a>').join('');
-  top.style.cssText='display:block;max-width:100%';}
+ if(top){const seen=Number(localStorage.getItem('ploopSeenTasks')||0);
+  const fresh=(S.customTasks||[]).slice(seen);
+  if(!fresh.length){top.innerHTML='';top.style.display='none';}
+  else{top.style.display='block';top.style.maxWidth='100%';
+   top.innerHTML=fresh.slice(0,3).map(t=>'<a href="earn.html" onclick="localStorage.setItem(\'ploopSeenTasks\','+(S.customTasks.length)+')" style="display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:9px 12px;margin:6px 0;color:#fff;font-size:13px;font-weight:600;text-decoration:none"><span style="width:8px;height:8px;border-radius:50%;background:#fa541a;flex:none"></span>There\'s a new task in Earn</a>').join('');}}
  renderBell();}
 function renderAll(){renderHeader();renderTasks();renderGigs();renderEscrow();
  renderQuests();renderProjects();renderLeaderboard();renderProfile();renderActivity();}

@@ -13,9 +13,9 @@ if(stats)stats.insertAdjacentHTML('afterend',
 <h3>Your loop, measured</h3><p class="muted small" style="margin:0 0 8px">Every task, escrow release and stake moves this gauge in real time. Whitelist weight is not a promise — watch it grow.</p>
 <div id="gaugeWrap"><svg id="d3gauge" viewBox="0 0 220 220" role="img" aria-label="Whitelist weight gauge"></svg>
 <div>
-<div class="row"><span class="small mono muted">REPUTATION XP</span><b id="gXp">0</b></div><div class="gauge-bar"><i id="gXpBar" style="background:#D93A2B"></i></div>
-<div class="row"><span class="small mono muted">STAKED π</span><b id="gStake">0 π</b></div><div class="gauge-bar"><i id="gStakeBar" style="background:#00705F"></i></div>
-<div class="row"><span class="small mono muted">LOOP COMPLETION</span><b id="gLoop">0%</b></div><div class="gauge-bar"><i id="gLoopBar" style="background:#5B2EB8"></i></div>
+<div class="row"><span class="small mono muted">REPUTATION XP</span><b id="gXp">0</b></div><div class="gauge-bar"><i id="gXpBar" style="background:linear-gradient(90deg,#ff4d3d,#ffb300)"></i></div>
+<div class="row"><span class="small mono muted">STAKED π</span><b id="gStake">0 π</b></div><div class="gauge-bar"><i id="gStakeBar" style="background:linear-gradient(90deg,#00a58f,#0284c7)"></i></div>
+<div class="row"><span class="small mono muted">LOOP COMPLETION</span><b id="gLoop">0%</b></div><div class="gauge-bar"><i id="gLoopBar" style="background:linear-gradient(90deg,#7c3aed,#ec4899)"></i></div>
 </div></div></div>`);
 
 const earnHead=document.querySelector('#earn .sec-head');
@@ -44,7 +44,6 @@ if(window.bindMagnetic)bindMagnetic(document);
 
 /* ---------- GLSL shader sky (raw WebGL, fbm aurora + pointer ripple) ---------- */
 (function shaderSky(){
-  return; /* solid pass: aurora shader retired, paper ground only */
   if(reduced)return;
   const cv=document.createElement('canvas');cv.id='shaderBg';document.body.prepend(cv);
   const gl=cv.getContext('webgl',{alpha:false,antialias:false});if(!gl){cv.remove();return}
@@ -129,7 +128,7 @@ if(window.bindMagnetic)bindMagnetic(document);
   const arc=d3.arc().innerRadius(82).outerRadius(100).cornerRadius(9).startAngle(-Math.PI*.75);
   const grad=svg.append('defs').append('linearGradient').attr('id','gaugeGrad')
     .attr('x1','0%').attr('y1','0%').attr('x2','100%').attr('y2','100%');
-  [['0%','#5B2EB8'],['100%','#5B2EB8']]
+  [['0%','#ff4d3d'],['35%','#ffb300'],['65%','#00a58f'],['100%','#7c3aed']]
     .forEach(([o,c])=>grad.append('stop').attr('offset',o).attr('stop-color',c));
   g.append('path').attr('d',arc({endAngle:Math.PI*.75})).attr('fill','#f0e9db');
   const fg=g.append('path').attr('fill','url(#gaugeGrad)');
@@ -230,7 +229,7 @@ window.__dropVaultCoin=null;
     const s=document.createElement('script');s.src='vendor/p5.min.js';
     s.onload=()=>{
       new p5(p=>{
-        let parts=[];const cols=['#D93A2B','#00705F','#5B2EB8','#E3B34E'];
+        let parts=[];const cols=['#ff6a55','#ffb300','#2ee6c8','#38bdf8','#c4b0ff','#ff8fc7'];
         p.setup=()=>{p.pixelDensity(1);const c=p.createCanvas(host.clientWidth,170);c.parent(host);
           p.background(22,16,46);
           for(let i=0;i<220;i++)parts.push({x:p.random(p.width),y:p.random(p.height),
@@ -281,12 +280,12 @@ window.__dropVaultCoin=null;
     }
   });
   if(reduced||!matchMedia('(pointer:fine)').matches)return;
-  let last=0;const glyphs=['π','✦','●'],cols=['#D93A2B','#C07F10','#00705F','#5B2EB8','#5B2EB8'];
+  let last=0;const glyphs=['π','✦','●'],cols=['#ff4d3d','#ffb300','#00a58f','#7c3aed','#ec4899'];
   addEventListener('pointermove',e=>{
     const now=performance.now();if(now-last<96)return;last=now;
     const s=document.createElement('span');s.className='trail';
     s.textContent=glyphs[Math.floor(Math.random()*3)];
-    s.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;color:${cols[Math.floor(Math.random()*cols.length)]};font-size:${9+Math.random()*10}px`;
+    s.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;color:${cols[Math.floor(Math.random()*5)]};font-size:${9+Math.random()*10}px`;
     document.body.appendChild(s);
     s.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:.9},
       {transform:`translate(calc(-50% + ${(Math.random()-.5)*46}px),calc(-50% - ${34+Math.random()*42}px)) rotate(${(Math.random()-.5)*180}deg) scale(.3)`,opacity:0}],

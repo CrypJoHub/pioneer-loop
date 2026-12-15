@@ -19,7 +19,6 @@ button,.opt,.stage,.navlinks a{-webkit-tap-highlight-color:transparent}
 button{min-height:44px}
 input{font-size:16px;min-height:48px;max-width:100%} /* 16px stops iOS focus zoom */
 #toasts{bottom:max(22px,env(safe-area-inset-bottom));right:max(22px,env(safe-area-inset-right))}
-#soundBtn{bottom:max(20px,env(safe-area-inset-bottom));right:max(20px,env(safe-area-inset-right))}
 footer{padding-bottom:max(48px,env(safe-area-inset-bottom))}
 
 /* ---------- ultrawide / large desktop ---------- */
@@ -165,7 +164,7 @@ footer{padding-bottom:max(48px,env(safe-area-inset-bottom))}
   button,.layer-tag{forced-color-adjust:none}
 }
 @media(print){
-  header,#loader,#cursor,#cursorRing,#progress,#toasts,#soundBtn,
+  header,#loader,#cursor,#cursorRing,#progress,#toasts,
   .marquee,.scroll-hint,#shaderBg,#loop3d,#threeHero,.aurora{display:none!important}
   .hero{min-height:auto;padding-top:24px}
   .reveal,.reveal-l{opacity:1;transform:none;filter:none}

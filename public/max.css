@@ -37,7 +37,6 @@ section h2{background:linear-gradient(95deg,var(--ink) 30%,var(--violet),var(--p
 #finale h2{font-size:clamp(38px,6vw,72px);letter-spacing:-.035em;line-height:1;margin:10px 0 16px;font-weight:900}
 #finale p{max-width:58ch;margin:0 auto 30px;color:#f3e8ff;font-size:17.5px}
 #finale button{background:#fff;color:var(--ink);padding:18px 38px;font-size:17px}
-#soundBtn{position:fixed;right:20px;bottom:20px;z-index:170;width:52px;height:52px;padding:0;border-radius:50%;font-size:21px;background:rgba(255,255,255,.85);color:var(--ink);backdrop-filter:blur(14px);box-shadow:var(--shadow)}
 .trail{position:fixed;z-index:240;pointer-events:none;font-weight:900;will-change:transform,opacity}
 @media(max-width:700px){#gaugeWrap{grid-template-columns:1fr;justify-items:center}#vaultBox{height:260px}}
 @media(prefers-reduced-motion:reduce){#shaderBg,#threeHero{display:none}}

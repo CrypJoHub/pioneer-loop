@@ -1,5 +1,5 @@
 /* Pioneer Loop MAX — GLSL shader sky · Anime.js kinetic type · Matter.js physics vault
-   · D3 reputation gauge · p5 flow-field · WebAudio chimes. Libraries vendored from
+   · D3 reputation gauge · p5 flow-field. Libraries vendored from
    ~/workspace/tools (three/animejs/matter-js/d3/p5), no CDN. */
 (function(){
 'use strict';
@@ -39,7 +39,6 @@ if(footer)footer.insertAdjacentHTML('beforebegin',
 <p>Earn in 30 seconds. Trade with escrow confidence. Rise into the launches everyone else will queue for. One Pioneer, one reputation, compounding daily.</p>
 <button class="magnetic" onclick="goLayer('earn')">Start Layer 1 — it's free</button></div>`);
 
-document.body.insertAdjacentHTML('beforeend','<button id="soundBtn" aria-label="Toggle sound" title="Sound on/off">♪</button>');
 if(window.bindMagnetic)bindMagnetic(document);
 
 /* ---------- GLSL shader sky (raw WebGL, fbm aurora + pointer ripple) ---------- */
@@ -254,29 +253,11 @@ window.__dropVaultCoin=null;
   },{threshold:.2}).observe(host);
 })();
 
-/* ---------- WebAudio chime + coin drop hook + cursor trail ---------- */
+/* ---------- coin drop hook + cursor trail ---------- */
 (function extras(){
-  let ctx=null,sound=true;
-  $('soundBtn').onclick=e=>{sound=!sound;e.target.textContent=sound?'♪':'∅';
-    e.target.style.opacity=sound?1:.5};
-  function chime(){
-    if(!sound||reduced)return;
-    try{
-      ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
-      if(ctx.state==='suspended')ctx.resume();
-      [659.25,830.61,987.77,1318.51].forEach((f,i)=>{
-        const o=ctx.createOscillator(),g=ctx.createGain();
-        o.type='sine';o.frequency.value=f;
-        const t=ctx.currentTime+i*.085;
-        g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.14,t+.02);
-        g.gain.exponentialRampToValueAtTime(.0001,t+.65);
-        o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.7);
-      });
-    }catch(e){}
-  }
   document.addEventListener('click',e=>{
     if(e.target.closest('#submitTask,[data-rel],[data-q],[data-claim],#stakeBtn,#stakeBtn2,[data-gig]')){
-      setTimeout(()=>{chime();if(window.__dropVaultCoin)window.__dropVaultCoin()},420);
+      setTimeout(()=>{if(window.__dropVaultCoin)window.__dropVaultCoin()},420);
     }
   });
   if(reduced||!matchMedia('(pointer:fine)').matches)return;

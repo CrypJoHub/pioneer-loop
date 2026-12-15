@@ -5,7 +5,7 @@
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- click animations: ripple + squash-spring on every control ---------- */
-const PRESSABLE = 'button:not(:disabled), .opt, .stage, .navlinks a, #soundBtn';
+const PRESSABLE = 'button:not(:disabled), .opt, .stage, .navlinks a';
 if (!reduced) {
   document.addEventListener('pointerdown', e => {
     const el = e.target.closest(PRESSABLE);

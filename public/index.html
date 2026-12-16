@@ -1202,6 +1202,21 @@ p,li,label,input,textarea,select,button{font-family:var(--sans)!important}
 p{color:#d8c9f2!important;line-height:1.6}
 .kicker,.bal-label,.tags span,.tag,.chip,.pi-ticker,.activity .when{font-family:var(--mono)!important;letter-spacing:.12em!important}
 button,.cta,.pillbtn{letter-spacing:-.01em!important;font-weight:700!important}
+/* gap visibility: gaps match site bg */
+html,body{background:#2a0a4a!important}
+.wrap,main,.page,.container,.sections,section:not(.card):not(.stage),.gridbg:not(.card){background:transparent!important;background-image:none!important}
+.card,.stage{margin-top:20px!important;margin-bottom:20px!important;background:#3a1566!important;background-image:none!important}
+.wrap>.card:first-child,.wrap>.intro:first-child{margin-top:14px!important}
+.intro.mainhero{margin-bottom:20px!important}
+.marquee{background:#2a0a4a!important;margin:20px 0!important}
+body>canvas{display:none!important}
+.card,.row,.panel,.stage,.intro.mainhero{border-radius:28px!important;overflow:hidden}
+
+.card:has(.row),.card:has(.panel){background:transparent!important;border:none!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+.row,.panel{background:#3a1566!important}
+.gridbg::before,body::before,body::after,.wrap::before,.wrap::after{display:none!important;background:none!important}
+
+
 #ploopLoader{background:#2a0a4a!important}.ploop-load-card{background:#3a1566!important;color:#f7f2ff!important;border:1px solid #5a348c}
 .ploop-load-word{color:#f7f2ff!important}.ploop-load-word b{color:#ffb703!important}.ploop-load-sub{color:#c9b8e8!important}
 
@@ -2008,5 +2023,5 @@ if(h1&&fine&&!reduced){
 }
 })();
 </script>
-<script src="app.js?v=20261216a"></script></body></html>
+<script src="app.js?v=20261216b"></script></body></html>
 

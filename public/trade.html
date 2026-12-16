@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <!-- Desktop format by default on mobile: lay out at 1400px, phone scales it to fit (pinch-zoom still works) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pioneer Loop — Earn. Trade. Rise.</title><link rel="icon" type="image/svg+xml" href="/logo.svg"><link rel="apple-touch-icon" href="/logo.svg"><link rel="canonical" href="https://pioneer-loop.vercel.app/trade"><meta property="og:title" content="Pioneer Loop — Earn. Trade. Rise."><meta property="og:url" content="https://pioneer-loop.vercel.app/trade"><meta name="twitter:title" content="Pioneer Loop — Earn. Trade. Rise."><meta name="description" content="Trade with escrow confidence and stake Pi for trust on Pioneer Loop."><meta name="theme-color" content="#2a0a4a">
+<title>Pioneer Loop — Earn. Trade. Rise.</title><link rel="icon" type="image/svg+xml" href="/logo.svg"><link rel="apple-touch-icon" href="/logo.svg"><link rel="canonical" href="https://pioneer-loop.vercel.app/trade"><meta property="og:title" content="Pioneer Loop — Earn. Trade. Rise."><meta property="og:url" content="https://pioneer-loop.vercel.app/trade"><meta name="twitter:title" content="Pioneer Loop — Earn. Trade. Rise."><meta name="description" content="Trade with escrow confidence and stake Pi for trust on Pioneer Loop."><meta name="theme-color" content="#ededed">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 :root{--bg:#ededed;--card:#fbfbfb;--ink:#0a0a0a;--grey:#9a9a9a;--orange:#fa541a;--orange2:#ff6a2b;--line:#eeeeee;--soft:#f3f3f3}
@@ -1112,92 +1112,41 @@ html.ploop-skip-loader #ploopLoader{display:none!important}
 @keyframes ploopFailsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
 @media (prefers-reduced-motion:reduce){#ploopLoader{transition-duration:.01s}.ploop-load-logo,.ploop-load-logo .arcs,.ploop-load-logo path,.ploop-load-logo circle,.ploop-load-logo text,.ploop-load-bar i{animation:none!important;stroke-dashoffset:0}}
 </style><style id="pi-dark-theme">
-:root{--bg:#2a0a4a!important;--card:#3a1566!important;--ink:#f7f2ff!important;--grey:#c9b8e8!important;--orange:#ffb703!important;--orange2:#ffb703!important;--line:#5a348c!important;--soft:#2a0a4a!important}
-body{background:#2a0a4a!important;color:#f7f2ff!important}
-.card,.stage,.float-card,.phone{box-shadow:none!important;border:1px solid #5a348c!important;background:#3a1566!important;color:#f7f2ff!important}
-.card{border-radius:24px!important}
-.wrap>.intro.mainhero{--bg:#3a1566!important;--ink:#f7f2ff!important;--ink2:#c9b8e8!important;--muted:#c9b8e8!important;--line:#5a348c!important;--coral:#ffb703!important;--coral-d:#ffb703!important;--teal:#f7f2ff!important;--teal-d:#f7f2ff!important;--violet:#ffb703!important;--sun:#ffb703!important;--sky:#c9b8e8!important;--pink:#ffb703!important;--gold:#ffb703!important;background:#3a1566!important;color:#f7f2ff!important;border:1px solid #5a348c;border-radius:24px}
+:root{--bg:#ededed!important;--card:#3a1566!important;--ink:#17130e!important;--grey:#5c564e!important;--orange:#ffb703!important;--orange2:#ffb703!important;--line:#d8d3c8!important;--soft:#ededed!important}
+html,body{background:#ededed!important;color:#17130e!important}
+section,.wrap,main{background:transparent!important}
+.card,.stage,.float-card{box-shadow:0 10px 28px rgba(42,10,74,.14)!important;border:1px solid #5a348c!important;background:#3a1566!important;color:#f7f2ff!important;border-radius:28px!important;overflow:hidden}
+.wrap>.intro.mainhero{--ink:#f7f2ff!important;--ink2:#c9b8e8!important;--muted:#c9b8e8!important;--line:#5a348c!important;--coral:#ffb703!important;--teal:#f7f2ff!important;--violet:#ffb703!important;background:#3a1566!important;color:#f7f2ff!important;border:1px solid #5a348c;border-radius:28px;overflow:hidden}
 .intro.mainhero .aurora{display:none!important}
 #loopCanvas{opacity:.07!important;filter:grayscale(1)!important}
-.intro.mainhero h1,.intro.mainhero h1 span{color:#f7f2ff!important;background:none!important;-webkit-text-fill-color:#f7f2ff!important}
-.w-earn,.w-trade,.w-rise{color:#f7f2ff!important}
-.intro.mainhero .intro-cta .cta,.cta,.pillbtn,.dropbtn,.btn-violet{background:#ffb703!important;color:#2a0a4a!important;box-shadow:none!important;border-radius:999px!important}
+.intro.mainhero h1,.intro.mainhero h1 span,.w-earn,.w-trade,.w-rise{color:#f7f2ff!important;background:none!important;-webkit-text-fill-color:#f7f2ff!important}
+.cta,.pillbtn,.dropbtn,.btn-violet{background:#ffb703!important;color:#2a0a4a!important;box-shadow:none!important;border-radius:999px!important}
 .ghostbtn{background:transparent!important;color:#f7f2ff!important;border:1px solid #f7f2ff!important;box-shadow:none!important}
 .intro.mainhero .mini{background:#2a0a4a!important;color:#f7f2ff!important;border:1px solid #5a348c!important;box-shadow:none!important}
 .intro.mainhero .mini small{color:#c9b8e8!important}
-.intro.mainhero .phone .screen{background:#3a1566!important}
-.avatar,.pagebar a i{background:#ffb703!important;color:#fff!important}
-.dark,#finale,.marquee,.activity{background:#1e0638!important;color:#f7f2ff!important}
+.phone{background:#2a0a4a!important;border-radius:28px!important}.phone .screen{background:#3a1566!important}
+.avatar,.pagebar a i{background:#ffb703!important;color:#2a0a4a!important}
+.dark,#finale,.marquee,.activity{background:#2a0a4a!important;color:#f7f2ff!important;border-radius:28px!important}
 .marquee .o,.activity .when{color:#ffb703!important}
-#vaultBox,#p5flow{background:#1e0638!important}
+#vaultBox,#p5flow{background:#2a0a4a!important}
 #scrollProgress{background:#ffb703!important}
-.kicker,.stage .n,.bal-label{font-family:ui-monospace,SFMono-Regular,Menlo,monospace!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#c9b8e8!important}
+.kicker{font-family:ui-monospace,Menlo,monospace!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#ffb703!important}
 .kicker::before{background:#ffb703!important}
-.pi-ticker,.typing{background:#2a0a4a!important;border:1px solid #5a348c!important;box-shadow:none!important;color:#c9b8e8!important}
+.pi-ticker,.typing{background:#2a0a4a!important;border:1px solid #5a348c!important;box-shadow:none!important;color:#e6dbf7!important}
 .pi-ticker .pt-pi{background:transparent!important;color:#ffb703!important}
-.logo{color:#f7f2ff!important} .logo b{color:#ffb703!important}
-.triarc .arcs path{stroke:#ffb703!important} .triarc circle{fill:#ffb703!important} .triarc text{fill:#f7f2ff!important}
-.mainhead{background:#3a1566!important;box-shadow:none!important;border-bottom:1px solid #5a348c!important;backdrop-filter:none!important;color:#f7f2ff!important}
-.fixednav{background:#3a1566!important;box-shadow:none!important;border:1px solid #5a348c!important;color:#f7f2ff!important}
-.lede{background:#3a1566!important;color:#e6dbf7!important;border:1px solid #5a348c!important;box-shadow:none!important}.typing{background:#3a1566!important;color:#e6dbf7!important}
-.metachips span{background:#3a1566!important;color:#e6dbf7!important;border:1px solid #5a348c!important}
-
-.row,.panel,.stat,.gig,.proj,.quest,.task,.leader-row,.escrow-row,.vault,.unlock,.formcard,.postcard{background:#2a0a4a!important;color:#f7f2ff!important;border:1px solid #5a348c!important;box-shadow:none!important}
-.row h3,.panel h3,.card h2,.card h3,.stage h3{color:#f7f2ff!important}
-.row p,.panel p,.card p,.muted,.small,.staked{color:#c9b8e8!important}
+.logo{color:#17130e!important}.logo b{color:#6f2dbd!important}
+.mainhead{background:#f7f5f0!important;box-shadow:none!important;border-bottom:1px solid #d8d3c8!important;backdrop-filter:none!important;color:#17130e!important}
+.fixednav{background:#ffffff!important;box-shadow:0 8px 24px rgba(0,0,0,.12)!important;border:1px solid #d8d3c8!important;color:#17130e!important}
+.fixednav a{color:#17130e!important}
+.lede,.metachips span{background:#3a1566!important;color:#e6dbf7!important;border:1px solid #5a348c!important;box-shadow:none!important}
+.row,.panel,.stat,.gig,.proj,.quest,.task,.leader-row,.escrow-row,.vault,.unlock,.formcard,.postcard{background:#2a0a4a!important;color:#f7f2ff!important;border:1px solid #5a348c!important;box-shadow:none!important;border-radius:22px!important}
+.card h2,.card h3,.row h3,.panel h3,.stage h3{color:#f7f2ff!important}
+.card p,.row p,.panel p{color:#c9b8e8!important}
 .tags span,.tag,.chip{background:#3a1566!important;color:#ffb703!important;border:1px solid #5a348c!important}
 .reward,.price,.bal-num,.stat b{color:#ffb703!important}
-.reward span{color:#c9b8e8!important}
 input,select,textarea{background:#1e0638!important;color:#f7f2ff!important;border:1px solid #5a348c!important}
-input::placeholder,textarea::placeholder{color:#9d86c4!important}
-label{color:#e6dbf7!important}
-.ric,.iconbox{background:#3a1566!important;color:#ffb703!important;border:1px solid #5a348c!important}
-.ric svg,.iconbox svg{stroke:#ffb703!important}
-.progress,.bar,.track{background:#1e0638!important}
-.progress i,.bar i,.fill{background:#ffb703!important}
-.fixednav a{color:#c9b8e8!important}.fixednav a.active{color:#ffb703!important}
-.opt{background:#2a0a4a!important;color:#f7f2ff!important;border-color:#5a348c!important}
-.opt.sel{border-color:#ffb703!important;background:#3a1566!important}
-a{color:#ffb703}
-
-html,.wrap,.page,main{background:#2a0a4a!important}
-.aurora,.wash,.glow{display:none!important}
-.pagebar .pill,.pill,.whitebtn,.postbtn{background:#3a1566!important;color:#ffb703!important;border:1px solid #5a348c!important}
-button{background:#ffb703;color:#2a0a4a}
-
-/* Pi Dark type blend */
-:root{--sans:Inter,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-body{font-family:var(--sans)!important;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:-.011em;line-height:1.55}
-h1,h2,h3,.logo,.bal-num,.reward{font-family:var(--sans)!important;letter-spacing:-.035em!important;font-weight:750!important}
-h1{line-height:.98!important} h2{line-height:1.08!important} h3{line-height:1.2!important;letter-spacing:-.02em!important}
-p,li,label,input,textarea,select,button{font-family:var(--sans)!important}
-p{color:#d8c9f2!important;line-height:1.6}
-.kicker,.bal-label,.tags span,.tag,.chip,.pi-ticker,.activity .when{font-family:var(--mono)!important;letter-spacing:.12em!important}
-button,.cta,.pillbtn{letter-spacing:-.01em!important;font-weight:700!important}
-/* gap visibility: gaps match site bg */
-html,body{background:#2a0a4a!important}
-.wrap,main,.page,.container,.sections,section:not(.card):not(.stage),.gridbg:not(.card){background:transparent!important;background-image:none!important}
-.card,.stage{margin-top:20px!important;margin-bottom:20px!important;background:#3a1566!important;background-image:none!important}
-.wrap>.card:first-child,.wrap>.intro:first-child{margin-top:14px!important}
-.intro.mainhero{margin-bottom:20px!important}
-.marquee{background:#2a0a4a!important;margin:20px 0!important}
-body>canvas{display:none!important}
-.card,.row,.panel,.stage,.intro.mainhero{border-radius:28px!important;overflow:hidden}
-
-.card:has(.row),.card:has(.panel){background:transparent!important;border:none!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
-.row,.panel{background:#3a1566!important}
-.gridbg::before,body::before,body::after,.wrap::before,.wrap::after{display:none!important;background:none!important}
-
-
-#ploopLoader{background:#2a0a4a!important}.ploop-load-card{background:#3a1566!important;color:#f7f2ff!important;border:1px solid #5a348c}
-.ploop-load-word{color:#f7f2ff!important}.ploop-load-word b{color:#ffb703!important}.ploop-load-sub{color:#c9b8e8!important}
-
-html,body{background:#2a0a4a!important;background-image:none!important}
-.typing,.metachips span{background:#2a0a4a!important;color:#d8c9f2!important;border:1px solid #5a348c!important}
-.postbtn,.whitebtn,.pagebar .pill,.pill{background:#ffb703!important;color:#2a0a4a!important;border:none!important}
-.pagebar{background:#1e0638!important;color:#f7f2ff!important}
-.ric{background:#3a1566!important}
-.intro-note{background:#2a0a4a!important;color:#d8c9f2!important;border:1px solid #5a348c!important}body::before,body::after,.wrap::before{display:none!important;background:none!important}
+.footline{color:#5c564e!important}
+#loader,#pageLoader{background:#ededed!important}
 </style></head>
 <body data-page="trade"><div id="ploopLoader" role="status" aria-label="Loading Pioneer Loop"><div class="ploop-load-card"><svg class="ploop-load-logo" viewBox="0 0 150 150" aria-hidden="true"><rect width="150" height="150" rx="36" fill="#fffdf7"/><g class="arcs" fill="none" stroke-width="17" stroke-linecap="round"><path d="M42 38a48 48 0 0 1 58-8" stroke="#ff5a47"/><path d="M112 52a48 48 0 0 1-18 60" stroke="#00b8a9"/><path d="M78 122a48 48 0 0 1-48-58" stroke="#7c3aed"/></g><circle cx="106" cy="28" r="9" fill="#ffb020"/><circle cx="100" cy="118" r="9" fill="#ff4fa3"/><circle cx="28" cy="58" r="9" fill="#38bdf8"/><text x="75" y="94" text-anchor="middle" font-size="54" font-weight="850" fill="#171321">π</text></svg><div class="ploop-load-word">PIONEER<b>LOOP</b></div><div class="ploop-load-sub">Earn · Trade · Rise</div><div class="ploop-load-bar" aria-hidden="true"><i></i></div></div></div><noscript><style>#ploopLoader{display:none!important}</style></noscript><script>(function(){var l=document.getElementById('ploopLoader');if(document.documentElement.classList.contains('ploop-skip-loader')){l.remove();return;}var t=Date.now(),done=false;function hide(){if(done)return;done=true;var wait=Math.max(0,720-(Date.now()-t));setTimeout(function(){l.classList.add('done');setTimeout(function(){l.remove()},450)},wait)}if(document.readyState==='complete')hide();else{addEventListener('DOMContentLoaded',hide,{once:true});addEventListener('load',hide,{once:true});setTimeout(hide,1500)}})();</script>
 <header class="mainhead" id="nav"><a class="logo" href="index.html" aria-label="Pioneer Loop home"><span class="coin triarc" aria-hidden="true"><svg viewBox="0 0 150 150"><g class="arcs" fill="none" stroke-width="19" stroke-linecap="round"><path d="M42 38a48 48 0 0 1 58-8" stroke="#ff5a47"/><path d="M112 52a48 48 0 0 1-18 60" stroke="#00b8a9"/><path d="M78 122a48 48 0 0 1-48-58" stroke="#7c3aed"/></g><circle cx="106" cy="28" r="10" fill="#ffb020"/><circle cx="100" cy="118" r="10" fill="#ff4fa3"/><circle cx="28" cy="58" r="10" fill="#38bdf8"/><text x="75" y="96" text-anchor="middle" font-size="58" font-weight="850" fill="#171321">π</text></svg></span>PIONEER<b>LOOP</b></a>
@@ -1804,5 +1753,5 @@ if(h1&&fine&&!reduced){
 }
 })();
 </script>
-<script src="app.js?v=20261216b"></script></body></html>
+<script src="app.js?v=20261216c"></script></body></html>
 

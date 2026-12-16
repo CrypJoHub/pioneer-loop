@@ -1,4 +1,4 @@
-(function(){const st=document.createElement('style');st.textContent='#work{margin-top:18px}#work .opt{display:block;width:100%;text-align:left;background:#fff;border:2px solid #e7e2da;border-radius:18px;padding:16px 18px;margin:10px 0;font:inherit;font-weight:600;color:#17130e;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.05)}#work .opt.sel{border-color:#fa541a;background:#fff4ee;box-shadow:0 10px 24px rgba(250,84,26,.16)}#work .stakerow{margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}';document.head.appendChild(st);})();
+(function(){const st=document.createElement('style');st.textContent='#work{margin-top:18px}#work .opt{display:block;width:100%;text-align:left;background:#2a0a4a;border:1px solid #5a348c;border-radius:18px;padding:16px 18px;margin:10px 0;font:inherit;font-weight:600;color:#f7f2ff;cursor:pointer;box-shadow:none}#work .opt.sel{border-color:#ffb703;background:#3a1566;box-shadow:none}#work .stakerow{margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}';document.head.appendChild(st);})();
 /* Pioneer Loop main app — Iconly UI, real Pi testnet flows.
    Browse freely signed-out; main features prompt Pi sign-in. No demo. */
 (function(){
@@ -383,8 +383,8 @@ function renderHeader(){
    let m=document.getElementById('userMenu');
    if(m){m.remove();return;}
    m=document.createElement('div');m.id='userMenu';
-   m.style.cssText='position:absolute;top:calc(100% + 8px);right:0;background:#fff;color:#111;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.18);padding:8px;z-index:999;min-width:170px';
-   m.innerHTML='<div style="padding:8px 12px;font-weight:700">@'+esc(authUser)+'</div><button type="button" id="signOutBtn" style="display:block;width:100%;text-align:left;background:#fff1ec;color:#c2410c;border:0;border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;cursor:pointer">Sign out</button>';
+   m.style.cssText='position:absolute;top:calc(100% + 8px);right:0;background:#2a0a4a;color:#f7f2ff;border-radius:16px;box-shadow:0 18px 40px rgba(0,0,0,.18);padding:8px;z-index:999;min-width:170px';
+   m.innerHTML='<div style="padding:8px 12px;font-weight:700">@'+esc(authUser)+'</div><button type="button" id="signOutBtn" style="display:block;width:100%;text-align:left;background:transparent;color:#ffb703;border:0;border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;cursor:pointer">Sign out</button>';
    btn.parentElement.style.position='relative';btn.parentElement.appendChild(m);
    document.getElementById('signOutBtn').onclick=()=>{m.remove();authUser=null;authUid=null;accessToken=null;walletAddress=null;walletBal=null;localStorage.removeItem('ploopAuth');S=blankState();renderAll();toast('Signed out');};};}
  document.querySelectorAll('[data-stake-btn]').forEach(b=>{
@@ -431,7 +431,7 @@ function renderHeader(){
   if(freshTrade)rows.push({section:'trade',href:'trade.html',label:"There's a new job in Trade"});
   if(freshRise)rows.push({section:'rise',href:'rise.html',label:"There's a new opportunity in Rise"});
   box.style.cssText=rows.length?'display:block;margin:14px 0 2px':'display:none';
-  box.innerHTML=rows.map(r=>'<a href="'+r.href+'" data-new-section="'+r.section+'" style="display:flex;gap:9px;align-items:center;background:#fff4ee;border:1px solid #ffd9c7;border-radius:14px;padding:10px 13px;margin:6px 0;color:#17130e;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 6px 16px rgba(250,84,26,.08)"><span style="width:8px;height:8px;border-radius:50%;background:#fa541a;flex:none"></span>'+r.label+'</a>').join('');
+  box.innerHTML=rows.map(r=>'<a href="'+r.href+'" data-new-section="'+r.section+'" style="display:flex;gap:9px;align-items:center;background:transparent;border:0;border-radius:14px;padding:10px 13px;margin:6px 0;color:#f7f2ff;font-size:13px;font-weight:700;text-decoration:none;box-shadow:none"><span style="width:8px;height:8px;border-radius:50%;background:#fa541a;flex:none"></span>'+r.label+'</a>').join('');
   box.querySelectorAll('[data-new-section]').forEach(a=>{a.onclick=()=>{
    if(a.dataset.newSection==='earn'){seen.earn=earnIds;seen.since=Date.now();}
    if(a.dataset.newSection==='trade')seen.trade=tradeIds;
